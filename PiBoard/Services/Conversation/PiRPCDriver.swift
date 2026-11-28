@@ -151,7 +151,7 @@ final class PiRPCDriver: ConversationDriver {
         process.executableURL = launch.executable
         process.arguments = launch.arguments
         process.currentDirectoryURL = launch.currentDirectory
-        process.environment = launchEnvironment.merging(launch.environment) { _, override in override }
+        process.environment = launch.resolvedEnvironment(launchEnvironment)
 
         let stdin = Pipe()
         let stdout = Pipe()

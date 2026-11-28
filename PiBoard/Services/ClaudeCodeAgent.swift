@@ -48,7 +48,7 @@ struct ClaudeCodeAgent: AgentAdapter {
         } catch PiRuntimeManagerError.noActiveVersion {
             throw AgentAdapterError.runtimeNotReady
         }
-        let command = AgentLaunchCommand(executable: active.entry, arguments: arguments, currentDirectory: cwd)
+        let command = AgentLaunchCommand(executable: active.entry, arguments: arguments, currentDirectory: cwd, environmentDefaults: AgentTelemetryDefaults.claude)
         return (command, active.version)
     }
 

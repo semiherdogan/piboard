@@ -231,7 +231,7 @@ final class PTYSession {
         start(
             executable: command.executable.path,
             args: command.arguments,
-            environment: terminalEnvironmentList(overrides: command.environment),
+            environment: terminalEnvironmentList(resolved: command.resolvedEnvironment(launchEnvironment)),
             currentDirectory: command.currentDirectory.path
         )
     }
@@ -256,8 +256,8 @@ final class PTYSession {
     }
 
     /// `LocalProcess` takes `KEY=VALUE` strings rather than a dictionary.
-    private func terminalEnvironmentList(overrides: [String: String] = [:]) -> [String] {
-        var environment = launchEnvironment.merging(overrides) { _, override in override }
+    private func terminalEnvironmentList(resolved: [String: String]? = nil) -> [String] {
+        var environment = resolved ?? launchEnvironment
         environment[termEnvKey] = terminalName
         environment[colorTermEnvKey] = trueColorValue
         return environment.map { "\($0.key)=\($0.value)" }

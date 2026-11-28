@@ -4,7 +4,7 @@ import Foundation
 /// A `PiRPCDriver` wired to the shared fake Pi (`TestSupport/FakePiRPC.swift`) under the bundled Node.
 @MainActor
 final class FakePiHarness {
-    private static let sessionID = "11111111-2222-3333-4444-555555555555"
+    private static let sessionID = UUID(uuidString: "11111111-2222-3333-4444-555555555555")!
     private static let pathValue = "/usr/bin:/bin"
 
     let driver: PiRPCDriver
@@ -12,26 +12,34 @@ final class FakePiHarness {
 
     init(
         arguments: [String] = [],
+        environment: [String: String] = [:],
         commandTimeout: Duration = PiRPCDriver.defaultCommandTimeout,
         gracePeriod: Duration = .seconds(ProcessQuitPolicy.gracePeriod)
     ) throws {
         directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let script = try FakePiRPC.writeScript(in: directory)
-        let command = AgentLaunchCommand(
-            executable: try Self.nodeExecutable(),
-            arguments: [script.path, "--session-id", Self.sessionID] + arguments,
-            currentDirectory: directory
+        let launch = PiLaunchCommand.build(
+            node: try Self.nodeExecutable(),
+            piEntry: script,
+            mode: .rpcNewSession(sessionID: Self.sessionID, name: nil, approveProject: false),
+            cwd: directory
+        )
+        let command = PiLaunchCommand(
+            executable: launch.executable,
+            arguments: launch.arguments + arguments,
+            currentDirectory: launch.currentDirectory,
+            environment: launch.environment
         )
         driver = PiRPCDriver(
-            command: command,
-            launchEnvironment: ["PATH": Self.pathValue],
+            command: command.agentCommand,
+            launchEnvironment: ["PATH": Self.pathValue].merging(environment) { _, override in override },
             commandTimeout: commandTimeout,
             gracePeriod: gracePeriod
         )
     }
 
-    var sessionID: String { Self.sessionID }
+    var sessionID: String { Self.sessionID.uuidString }
 
     /// Kills the process and removes the script; call from `defer`.
     func close() {

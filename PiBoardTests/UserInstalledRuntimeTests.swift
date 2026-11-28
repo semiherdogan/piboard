@@ -123,6 +123,25 @@ struct UserInstalledRuntimeTests {
         #expect(runtime.executable == home.appendingPathComponent("opencode"))
     }
 
+    @Test(arguments: [false, true], [nil, ""] as [String?])
+    func versionEnvironmentUsesOnlyClaudeDefaults(_ claude: Bool, telemetryOverride: String?) async throws {
+        let directory = try makeDirectory(withExecutable: true)
+        let telemetryKey = "DISABLE_TELEMETRY"
+        let claudeDefault = claude ? "1" : nil
+        var base = ["PATH": directory.path]
+        base[telemetryKey] = telemetryOverride
+        let runner = StubCommandRunner(onEnvironment: { environment in
+            #expect(environment[telemetryKey] == (telemetryOverride ?? claudeDefault))
+            #expect(environment["DISABLE_ERROR_REPORTING"] == claudeDefault)
+            #expect(environment["PI_TELEMETRY"] == nil)
+        }) { CommandResult(exitCode: 0, stdout: "2.2.0", stderr: "", timedOut: false) }
+        let runtime = UserInstalledRuntime(package: claude ? .claudeCode : .opencode, runner: runner, environment: base, homeDirectory: directory)
+        runtime.customExecutablePath = { directory.appendingPathComponent("opencode").path }
+        runtime.refresh()
+        await runtime.refreshTask?.value
+        #expect(runner.callCount == 1)
+    }
+
     private func makeRuntime(directory: URL, runner: StubCommandRunner) -> UserInstalledRuntime {
         UserInstalledRuntime(package: .opencode, runner: runner, environment: ["PATH": directory.path], homeDirectory: directory)
     }

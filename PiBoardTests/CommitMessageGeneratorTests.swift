@@ -75,10 +75,12 @@ struct CommitMessageGeneratorTests {
         .node(executable: node, entry: entry)
     }
 
-    private func generator(result: CommandResult?) -> (PiCommitMessageGenerator, FakeGeneratorRunner.RecordedArguments) {
+    private func generator(
+        result: CommandResult?, environment: [String: String] = [:]
+    ) -> (PiCommitMessageGenerator, FakeGeneratorRunner.RecordedArguments) {
         let recorded = FakeGeneratorRunner.RecordedArguments()
         let runner = FakeGeneratorRunner(result: result, recordedArguments: recorded)
-        return (PiCommitMessageGenerator(launch: Self.launch, runner: runner, environment: [:]), recorded)
+        return (PiCommitMessageGenerator(launch: Self.launch, runner: runner, environment: environment), recorded)
     }
 
     private static let noSubjectsContext = CommitPromptContext(diff: "diff", branch: nil, recentSubjects: [])
@@ -167,6 +169,20 @@ struct CommitMessageGeneratorTests {
         #expect(prompt == arguments.last)
         #expect(prompt?.hasPrefix(CommitMessagePrompt.promptHeader) == true)
         #expect(prompt?.contains("Branch: main") == true)
+    }
+
+    @Test(arguments: [nil, ""] as [String?])
+    func headlessLaunchDefaultsTelemetryWithoutReplacingAnInheritedValue(_ inherited: String?) async throws {
+        let telemetryKey = "PI_TELEMETRY"
+        let pathKey = "PATH"
+        let path = "/fixture/bin"
+        var environment = [pathKey: path]
+        environment[telemetryKey] = inherited
+        let (generator, recorded) = generator(result: .ok(stdout: "OK"), environment: environment)
+
+        _ = try await generator.generate(Self.noSubjectsContext)
+
+        #expect(recorded.environment() == [pathKey: path, telemetryKey: inherited ?? "0"])
     }
 
     @Test func optionsAddModelAndExtensionArguments() async throws {

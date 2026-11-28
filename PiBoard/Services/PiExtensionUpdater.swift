@@ -28,10 +28,10 @@ enum PiExtensionUpdater {
     /// Git clones and npm installs run here, so the budget is far larger than a version check.
     static let timeout: Duration = .seconds(300)
 
-    static func run(runner: any CommandRunning, launcher: PiLauncher) -> PiExtensionUpdateOutcome {
+    static func run(runner: any CommandRunning, launcher: PiLauncher, environment base: [String: String] = LaunchEnvironment.shared.values) -> PiExtensionUpdateOutcome {
         let executable: URL
         let arguments: [String]
-        let environment = PiInstallRunner.verificationEnvironment()
+        let environment = AgentTelemetryDefaults.applying(AgentTelemetryDefaults.pi, to: PiInstallRunner.verificationEnvironment(base: base))
         switch launcher {
         case .node(let node, let entry):
             executable = node

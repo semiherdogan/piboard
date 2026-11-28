@@ -6,12 +6,14 @@ import Testing
 private final class RecordingRunner: CommandRunning, Sendable {
     private let result: CommandResult?
     private let recorded = Mutex<[String]>([])
+    private let recordedEnvironment = Mutex<[String: String]>([:])
 
     init(result: CommandResult?) {
         self.result = result
     }
 
     var arguments: [String] { recorded.withLock { $0 } }
+    var environment: [String: String] { recordedEnvironment.withLock { $0 } }
 
     func run(
         executable: URL,
@@ -21,6 +23,7 @@ private final class RecordingRunner: CommandRunning, Sendable {
         cancellation: CommandCancellation?
     ) -> CommandResult? {
         recorded.withLock { $0 = arguments }
+        recordedEnvironment.withLock { $0 = environment }
         return result
     }
 }
@@ -65,6 +68,21 @@ struct ClaudeCodeCommitMessageGeneratorTests {
         let systemIndex = try #require(arguments.firstIndex(of: ClaudeCodeCommitMessageGenerator.systemPromptFlag))
         #expect(arguments[systemIndex + 1] == CommitMessagePrompt.systemPrompt)
         #expect(!arguments.contains(ClaudeCodeCommitMessageGenerator.modelFlag))
+    }
+
+    @Test func telemetryDefaultsPreserveInheritedValues() async throws {
+        let runner = RecordingRunner(result: Self.ok("OK"))
+        let generator = ClaudeCodeCommitMessageGenerator(
+            executable: { Self.binary },
+            runner: runner,
+            environment: ["DISABLE_TELEMETRY": ""]
+        )
+
+        _ = try await generator.generate(Self.context)
+
+        #expect(runner.environment["DISABLE_TELEMETRY"] == "")
+        #expect(runner.environment["DISABLE_ERROR_REPORTING"] == "1")
+        #expect(runner.environment["PI_TELEMETRY"] == nil)
     }
 
     @Test func thePromptComesLastAfterTheEndOfOptionsMarker() async throws {

@@ -7,12 +7,18 @@ struct AgentLaunchCommand: Equatable, Sendable {
     let currentDirectory: URL
     /// Added on top of the launch environment; a key here replaces the inherited value.
     let environment: [String: String]
+    let environmentDefaults: [String: String]
 
-    init(executable: URL, arguments: [String], currentDirectory: URL, environment: [String: String] = [:]) {
+    init(executable: URL, arguments: [String], currentDirectory: URL, environment: [String: String] = [:], environmentDefaults: [String: String] = [:]) {
         self.executable = executable
         self.arguments = arguments
         self.currentDirectory = currentDirectory
         self.environment = environment
+        self.environmentDefaults = environmentDefaults
+    }
+
+    func resolvedEnvironment(_ base: [String: String]) -> [String: String] {
+        AgentTelemetryDefaults.applying(environmentDefaults, to: base.merging(environment) { _, override in override })
     }
 }
 

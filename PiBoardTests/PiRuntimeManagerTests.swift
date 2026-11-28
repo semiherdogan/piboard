@@ -186,10 +186,16 @@ struct PiRuntimeManagerTests {
         try writePointer(CurrentPointer(activeVersion: "1.2.0"), paths: paths)
         let newVersion = "2.0.0"
         let newEntry = paths.entry(for: newVersion)
+        let installSubcommand = "install"
         let calls = CallRecorder()
-        let runner = FakeCommandRunner { arguments in
+        let telemetryKey = "PI_TELEMETRY"
+        let expectedTelemetry = LaunchEnvironment.shared.values[telemetryKey] ?? "0"
+        let runner = FakeCommandRunner(onEnvironment: { environment in
+            let actualTelemetry = environment[telemetryKey]
+            #expect(actualTelemetry == expectedTelemetry)
+        }) { arguments in
             calls.record(arguments)
-            if arguments.contains("install") {
+            if arguments.contains(installSubcommand) {
                 try? FileManager.default.createDirectory(at: newEntry.deletingLastPathComponent(), withIntermediateDirectories: true)
                 FileManager.default.createFile(atPath: newEntry.path, contents: nil)
             }
@@ -203,7 +209,27 @@ struct PiRuntimeManagerTests {
         #expect(manager.status == .ready(version: newVersion))
         #expect(manager.previousVersion == "1.2.0")
         #expect(manager.installedVersions() == ["2.0.0", "1.2.0", "1.1.0"])
+        #expect(calls.arguments.contains { $0.contains(installSubcommand) })
+        #expect(calls.arguments.contains { $0 == [newEntry.path, "--version"] })
         #expect(calls.arguments.contains { $0 == [newEntry.path, "--help"] })
+    }
+
+    @Test(arguments: [false, true])
+    func installAndVerificationPreserveTelemetryOverrides(_ empty: Bool) {
+        let base = empty ? ["PI_TELEMETRY": ""] : [:]
+        let calls = CallRecorder()
+        let runner = FakeCommandRunner(onEnvironment: { environment in
+            #expect(environment["PI_TELEMETRY"] == (empty ? "" : "0"))
+        }) { arguments in
+            calls.record(arguments)
+            return .ok(stdout: "2.0.0")
+        }
+        let node = BundledNode(nodeExecutable: URL(fileURLWithPath: "/fake/node"), npmCLI: URL(fileURLWithPath: "/fake/npm"))
+        let entry = URL(fileURLWithPath: "/fake/entry")
+        _ = PiInstallRunner.run(runner: runner, node: node, package: .pi, version: "2.0.0", versionDir: URL(fileURLWithPath: "/fake/version"), npmCacheDir: URL(fileURLWithPath: "/fake/cache"), entry: entry, environment: base)
+        #expect(calls.arguments.count == 3)
+        #expect(calls.arguments.contains { $0 == [entry.path, "--version"] })
+        #expect(calls.arguments.contains { $0 == [entry.path, "--help"] })
     }
 
     @Test func installFailsWhenHelpCheckFails() async throws {
@@ -416,12 +442,15 @@ struct PiRuntimeManagerTests {
 private struct FakeCommandRunner: CommandRunning {
     let handler: @Sendable ([String]) -> CommandResult?
     let onExecutable: (@Sendable (URL) -> Void)?
+    let onEnvironment: (@Sendable ([String: String]) -> Void)?
 
     init(
         onExecutable: (@Sendable (URL) -> Void)? = nil,
+        onEnvironment: (@Sendable ([String: String]) -> Void)? = nil,
         handler: @escaping @Sendable ([String]) -> CommandResult?
     ) {
         self.onExecutable = onExecutable
+        self.onEnvironment = onEnvironment
         self.handler = handler
     }
 
@@ -442,6 +471,7 @@ private struct FakeCommandRunner: CommandRunning {
         cancellation: CommandCancellation?
     ) -> CommandResult? {
         onExecutable?(executable)
+        onEnvironment?(environment)
         return handler(arguments)
     }
 }

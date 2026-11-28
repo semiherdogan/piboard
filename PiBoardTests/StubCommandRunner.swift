@@ -5,9 +5,11 @@ import Synchronization
 final class StubCommandRunner: CommandRunning, Sendable {
     private let handler: @Sendable () -> CommandResult?
     private let calls = Mutex(0)
+    private let onEnvironment: @Sendable ([String: String]) -> Void
 
-    init(handler: @escaping @Sendable () -> CommandResult?) {
+    init(onEnvironment: @escaping @Sendable ([String: String]) -> Void = { _ in }, handler: @escaping @Sendable () -> CommandResult?) {
         self.handler = handler
+        self.onEnvironment = onEnvironment
     }
 
     var callCount: Int { calls.withLock { $0 } }
@@ -20,6 +22,7 @@ final class StubCommandRunner: CommandRunning, Sendable {
         cancellation: CommandCancellation?
     ) -> CommandResult? {
         calls.withLock { $0 += 1 }
+        onEnvironment(environment)
         return handler()
     }
 }

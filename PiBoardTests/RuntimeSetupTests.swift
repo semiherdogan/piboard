@@ -94,6 +94,33 @@ struct RuntimeSetupTests {
         #expect(!FileManager.default.fileExists(atPath: downloader.directory.path))
     }
 
+    @Test(arguments: [AgentPackage.claudeCode, .opencode])
+    func installerReceivesOnlyItsOwnTelemetryDefaults(_ package: AgentPackage) async throws {
+        let unset = "unset"
+        let claudeDisabled = "1"
+        let expectedClaude = package.kind == .claudeCode ? claudeDisabled : unset
+        let body = """
+        test "${DISABLE_TELEMETRY-\(unset)}" = '\(expectedClaude)' &&
+        test "${DISABLE_ERROR_REPORTING-\(unset)}" = '\(expectedClaude)' &&
+        test "${PI_TELEMETRY-\(unset)}" = '\(unset)'
+        """
+        let runner = RuntimeSetupRunner(
+            makeSession: { PTYSession(launchEnvironment: [:]) },
+            downloader: LocalScriptDownloader(body: body)
+        )
+        defer { runner.stopForQuit() }
+
+        runner.start(.install, package: package, executable: nil) {}
+
+        try #require(await waitUntil { isFinished(runner) })
+        guard case .finished(_, let exitCode, let wasCancelled) = runner.state else {
+            Issue.record("expected finished, got \(runner.state)")
+            return
+        }
+        #expect(exitCode == 0)
+        #expect(!wasCancelled)
+    }
+
     @Test func dismissDuringARunCallsOnFinishOnceAndAllowsANewStart() async throws {
         let first = FinishCounter()
         let runner = makeRunner(LocalScriptDownloader(body: sleepingScript))

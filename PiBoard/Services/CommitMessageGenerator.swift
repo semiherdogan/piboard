@@ -116,7 +116,7 @@ struct PiCommitMessageGenerator: CommitMessageGenerating {
             executable: command.executable,
             arguments: command.arguments,
             runner: runner,
-            environment: environment.merging(command.environment) { _, override in override },
+            environment: command.agentCommand.resolvedEnvironment(environment),
             timeout: Self.timeout
         )
     }

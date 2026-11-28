@@ -7,6 +7,29 @@ struct PiLaunchCommandTests {
     private let piEntry = URL(fileURLWithPath: "/fake/cli.js")
     private let cwd = URL(fileURLWithPath: "/fake/cwd")
 
+    @Test func telemetryDefaultsForEveryMode() {
+        let id = UUID()
+        let modes: [PiLaunchCommand.Mode] = [
+            .newSession(sessionID: id, name: nil, initialPrompt: nil),
+            .resume(sessionID: id),
+            .rpcNewSession(sessionID: id, name: nil, approveProject: false),
+            .rpcResume(sessionID: id, approveProject: false),
+            .headless(prompt: "prompt", systemPrompt: "system", model: nil, extensions: []),
+        ]
+        for mode in modes {
+            let command = PiLaunchCommand.build(node: node, piEntry: piEntry, mode: mode, cwd: cwd).agentCommand
+            #expect(command.resolvedEnvironment([:])["PI_TELEMETRY"] == "0")
+            #expect(command.resolvedEnvironment(["PI_TELEMETRY": ""])["PI_TELEMETRY"] == "")
+        }
+    }
+
+    @Test func telemetryOverridesTakePrecedence() {
+        let command = AgentLaunchCommand(executable: node, arguments: [], currentDirectory: cwd,
+                                         environment: ["PI_TELEMETRY": "custom"],
+                                         environmentDefaults: AgentTelemetryDefaults.pi)
+        #expect(command.resolvedEnvironment(["PI_TELEMETRY": "inherited"])["PI_TELEMETRY"] == "custom")
+    }
+
     @Test func newSessionWithNameAndPrompt() {
         let sessionID = UUID()
         let command = PiLaunchCommand.build(

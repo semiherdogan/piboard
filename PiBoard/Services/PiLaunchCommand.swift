@@ -40,7 +40,8 @@ struct PiLaunchCommand: Equatable, Sendable {
             executable: executable,
             arguments: arguments,
             currentDirectory: currentDirectory,
-            environment: environment
+            environment: environment,
+            environmentDefaults: AgentTelemetryDefaults.pi
         )
     }
 

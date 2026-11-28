@@ -102,7 +102,8 @@ enum PiInstallRunner {
         version: String,
         versionDir: URL,
         npmCacheDir: URL,
-        entry: URL
+        entry: URL,
+        environment: [String: String] = LaunchEnvironment.shared.values
     ) -> InstallOutcome {
         let arguments = [
             node.npmCLI.path,
@@ -117,7 +118,10 @@ enum PiInstallRunner {
         guard let install = runner.run(
             executable: node.nodeExecutable,
             arguments: arguments,
-            environment: installEnvironment(npmCacheDir: npmCacheDir),
+            environment: AgentTelemetryDefaults.applying(
+                package.kind == .pi ? AgentTelemetryDefaults.pi : [:],
+                to: installEnvironment(npmCacheDir: npmCacheDir, base: environment)
+            ),
             timeout: nil
         ) else {
             return InstallOutcome(outcome: .failure("Could not launch npm install"), log: "")
@@ -128,10 +132,10 @@ enum PiInstallRunner {
             return InstallOutcome(outcome: .failure("npm install exited with status \(install.exitCode)"), log: log)
         }
 
-        if case .failure(let reason, let detail) = verifyVersion(runner: runner, node: node, package: package, entry: entry, version: version) {
+        if case .failure(let reason, let detail) = verifyVersion(runner: runner, node: node, package: package, entry: entry, version: version, environment: environment) {
             return InstallOutcome(outcome: .failure(reason), log: appendingTail(detail, to: log))
         }
-        if case .failure(let reason, let detail) = verifyHelp(runner: runner, node: node, package: package, entry: entry) {
+        if case .failure(let reason, let detail) = verifyHelp(runner: runner, node: node, package: package, entry: entry, environment: environment) {
             return InstallOutcome(outcome: .failure(reason), log: appendingTail(detail, to: log))
         }
         return InstallOutcome(outcome: .success, log: log)
@@ -147,9 +151,10 @@ enum PiInstallRunner {
         node: BundledNode,
         package: AgentPackage,
         entry: URL,
-        version: String
+        version: String,
+        environment: [String: String] = LaunchEnvironment.shared.values
     ) -> Verification {
-        guard let result = runVerification(runner: runner, node: node, package: package, entry: entry, flag: versionFlag) else {
+        guard let result = runVerification(runner: runner, node: node, package: package, entry: entry, flag: versionFlag, environment: environment) else {
             return .failure(reason: "Could not launch \(versionFlag) check", stderr: "")
         }
         let reported = result.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -167,9 +172,10 @@ enum PiInstallRunner {
         runner: any CommandRunning,
         node: BundledNode,
         package: AgentPackage,
-        entry: URL
+        entry: URL,
+        environment: [String: String] = LaunchEnvironment.shared.values
     ) -> Verification {
-        guard let result = runVerification(runner: runner, node: node, package: package, entry: entry, flag: helpFlag) else {
+        guard let result = runVerification(runner: runner, node: node, package: package, entry: entry, flag: helpFlag, environment: environment) else {
             return .failure(reason: "Could not launch \(helpFlag) check", stderr: "")
         }
         if result.timedOut {
@@ -192,13 +198,17 @@ enum PiInstallRunner {
         node: BundledNode,
         package: AgentPackage,
         entry: URL,
-        flag: String
+        flag: String,
+        environment: [String: String]
     ) -> CommandResult? {
         let launch = launchArguments(package: package, node: node, entry: entry, flags: [flag])
         return runner.run(
             executable: launch.executable,
             arguments: launch.arguments,
-            environment: verificationEnvironment(),
+            environment: AgentTelemetryDefaults.applying(
+                package.kind == .pi ? AgentTelemetryDefaults.pi : [:],
+                to: verificationEnvironment(base: environment)
+            ),
             timeout: verifyTimeout
         )
     }

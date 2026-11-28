@@ -15,9 +15,20 @@ struct ClaudeCodeAgentTests {
         #expect(launch.command == AgentLaunchCommand(
             executable: entry,
             arguments: [ClaudeCodeAgent.sessionIDFlag, sessionID, ClaudeCodeAgent.nameFlag, "Task", ClaudeCodeAgent.endOfOptions, "Fix it"],
-            currentDirectory: cwd
+            currentDirectory: cwd,
+            environmentDefaults: AgentTelemetryDefaults.claude
         ))
         #expect(launch.runtimeVersion == version)
+    }
+
+    @Test func telemetryDefaultsPreserveInheritedValues() throws {
+        let command = try makeAgent().launchCommand(mode: .resume(sessionID: sessionID), cwd: cwd).command
+        let defaults = command.resolvedEnvironment([:])
+        #expect(defaults["DISABLE_TELEMETRY"] == "1")
+        #expect(defaults["DISABLE_ERROR_REPORTING"] == "1")
+        let inherited = command.resolvedEnvironment(["DISABLE_TELEMETRY": "", "DISABLE_ERROR_REPORTING": "0"])
+        #expect(inherited["DISABLE_TELEMETRY"] == "")
+        #expect(inherited["DISABLE_ERROR_REPORTING"] == "0")
     }
 
     @Test func aPromptStartingWithADashLandsAfterEndOfOptions() throws {

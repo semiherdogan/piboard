@@ -35,7 +35,7 @@ final class ClaudeCodeLoginProbe {
         guard state != .checking else { return }
         state = .checking
         let runner = runner
-        let environment = environment
+        let environment = AgentTelemetryDefaults.applying(AgentTelemetryDefaults.claude, to: environment)
         refreshTask = Task {
             let result = await Task.detached(priority: .utility) {
                 Self.probe(runner: runner, executable: executable, environment: environment)

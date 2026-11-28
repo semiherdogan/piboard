@@ -22,6 +22,20 @@ struct PiRPCDriverTests {
         #expect(harness.driver.processID != nil)
     }
 
+    @Test(arguments: [nil, ""] as [String?])
+    func piChildGetsTelemetryDefaultWithoutReplacingAnInheritedValue(_ inherited: String?) async throws {
+        let telemetryKey = "PI_TELEMETRY"
+        var environment: [String: String] = [:]
+        environment[telemetryKey] = inherited
+        let harness = try FakePiHarness(arguments: [FakePiRPC.reportTelemetryFlag], environment: environment)
+        defer { harness.close() }
+        try harness.driver.start()
+        _ = try await harness.driver.state()
+
+        try #require(await waitUntil { harness.driver.lastStderrLines.contains { $0.hasPrefix(telemetryKey + "=") } })
+        #expect(harness.driver.lastStderrLines.contains("\(telemetryKey)=\(inherited ?? "0")"))
+    }
+
     @Test func promptDeliversEventsInOrderEndingWithSettle() async throws {
         let harness = try FakePiHarness()
         defer { harness.close() }

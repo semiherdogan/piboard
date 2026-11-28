@@ -52,7 +52,10 @@ final class UserInstalledRuntime: AgentRuntime {
         }
         isRefreshing = true
         let runner = runner
-        let environment = environment
+        let environment = AgentTelemetryDefaults.applying(
+            package.kind == .claudeCode ? AgentTelemetryDefaults.claude : [:],
+            to: environment
+        )
         let home = homeDirectory
         let customPath = customExecutablePath()
         refreshTask = Task {

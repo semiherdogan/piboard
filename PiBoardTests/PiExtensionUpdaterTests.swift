@@ -12,14 +12,16 @@ struct PiExtensionUpdaterTests {
     private func run(
         _ result: CommandResult?,
         launcher: PiLauncher? = nil,
-        record: CallRecorder? = nil
+        record: CallRecorder? = nil,
+        environment: [String: String] = [:]
     ) -> PiExtensionUpdateOutcome {
         PiExtensionUpdater.run(
             runner: StubRunner { executable, arguments, environment in
                 record?.record(executable: executable, arguments: arguments, environment: environment)
                 return result
             },
-            launcher: launcher ?? .node(executable: node.nodeExecutable, entry: entry)
+            launcher: launcher ?? .node(executable: node.nodeExecutable, entry: entry),
+            environment: environment
         )
     }
 
@@ -35,6 +37,13 @@ struct PiExtensionUpdaterTests {
         _ = run(CommandResult(exitCode: 0, stdout: "", stderr: "", timedOut: false), record: recorder)
         #expect(recorder.environment["CI"] == "1")
         #expect(recorder.environment["TERM"] == "dumb")
+        #expect(recorder.environment["PI_TELEMETRY"] == "0")
+    }
+
+    @Test func telemetryPreservesEmptyOverride() {
+        let recorder = CallRecorder()
+        _ = run(CommandResult(exitCode: 0, stdout: "", stderr: "", timedOut: false), record: recorder, environment: ["PI_TELEMETRY": ""])
+        #expect(recorder.environment["PI_TELEMETRY"] == "")
     }
 
     @Test func successKeepsTheOutput() {

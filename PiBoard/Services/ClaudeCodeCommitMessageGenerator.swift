@@ -57,7 +57,7 @@ struct ClaudeCodeCommitMessageGenerator: CommitMessageGenerating {
             executable: binary,
             arguments: arguments,
             runner: runner,
-            environment: environment,
+            environment: AgentTelemetryDefaults.applying(AgentTelemetryDefaults.claude, to: environment),
             timeout: Self.timeout
         )
     }

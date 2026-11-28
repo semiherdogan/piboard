@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import PiBoard
 
@@ -15,6 +16,38 @@ struct PTYSessionTests {
 
         #expect(session.state == .exited(3))
         #expect(session.receivedBytes > 0)
+    }
+
+    @Test(arguments: [nil, ""] as [String?])
+    func piChildGetsTelemetryDefaultWithoutReplacingAnInheritedValue(_ inherited: String?) async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let script = directory.appendingPathComponent("check-environment.sh")
+        let telemetryKey = "PI_TELEMETRY"
+        let inheritedKey = "PIBOARD_TEST_INHERITED"
+        let inheritedValue = "value with spaces=kept"
+        let expectedTelemetry = inherited ?? "0"
+        let body = """
+        test "${\(telemetryKey)-unset}" = '\(expectedTelemetry)' &&
+        test "$\(inheritedKey)" = '\(inheritedValue)'
+        """
+        try Data(body.utf8).write(to: script)
+
+        var environment = [inheritedKey: inheritedValue]
+        environment[telemetryKey] = inherited
+        let session = PTYSession(launchEnvironment: environment)
+        defer { session.forceKill() }
+        let command = PiLaunchCommand.build(
+            node: URL(fileURLWithPath: "/bin/sh"),
+            piEntry: script,
+            mode: .newSession(sessionID: UUID(), name: nil, initialPrompt: nil),
+            cwd: directory
+        )
+        session.start(command: command.agentCommand)
+
+        try #require(await waitUntil { isExited(session.state) })
+        #expect(session.state == .exited(0))
     }
 
     @Test func terminateForceKillsAProcessThatIgnoresSIGTERM() async throws {

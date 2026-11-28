@@ -31,6 +31,18 @@ struct ClaudeCodeLoginProbeTests {
         #expect(runner.callCount == 1)
     }
 
+    @Test(arguments: [[:], ["DISABLE_TELEMETRY": "", "DISABLE_ERROR_REPORTING": "custom"]])
+    func authEnvironmentPreservesOverrides(_ base: [String: String]) async {
+        let runner = StubCommandRunner(onEnvironment: { environment in
+            #expect(environment["DISABLE_TELEMETRY"] == (base["DISABLE_TELEMETRY"] ?? "1"))
+            #expect(environment["DISABLE_ERROR_REPORTING"] == (base["DISABLE_ERROR_REPORTING"] ?? "1"))
+        }) { CommandResult(exitCode: 0, stdout: #"{"loggedIn":true}"#, stderr: "", timedOut: false) }
+        let probe = ClaudeCodeLoginProbe(runner: runner, environment: base)
+        probe.refresh(executable: executable)
+        await probe.refreshTask?.value
+        #expect(runner.callCount == 1)
+    }
+
     @Test func refreshFailsWhenTheRunnerCannotLaunch() async {
         let probe = ClaudeCodeLoginProbe(runner: StubCommandRunner { nil }, environment: [:])
 

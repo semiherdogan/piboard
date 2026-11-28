@@ -8,6 +8,7 @@ import Foundation
 // middle of a run, /fake-stderr-crash writes about 64 KB to stderr ending in a known line and exits with code 1.
 enum FakePiRPC {
     static let scriptFileName = "fake-pi-rpc.js"
+    static let reportTelemetryFlag = "--fake-report-telemetry"
 
     static let script = #"""
     'use strict';
@@ -36,6 +37,9 @@ enum FakePiRPC {
     }
 
     process.stderr.write('Warning: No project session found with id \'' + sessionId + '\'; creating a new session with that id.\n');
+    if (args.includes('\#(reportTelemetryFlag)')) {
+      process.stderr.write('PI_TELEMETRY=' + (process.env.PI_TELEMETRY ?? '<unset>') + '\n');
+    }
 
     const usage = (output) => ({ input: 10, output, cacheRead: 0, cacheWrite: 0, reasoning: 0, totalTokens: 10 + output, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0.001 } });
     const userMessage = (text) => ({ role: 'user', content: [{ type: 'text', text }], timestamp: Date.now() });

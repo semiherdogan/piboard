@@ -1,5 +1,14 @@
 import Foundation
 
+enum AgentTelemetryDefaults {
+    static let pi = ["PI_TELEMETRY": "0"]
+    static let claude = ["DISABLE_TELEMETRY": "1", "DISABLE_ERROR_REPORTING": "1"]
+
+    static func applying(_ defaults: [String: String], to environment: [String: String]) -> [String: String] {
+        defaults.merging(environment) { _, existing in existing }
+    }
+}
+
 /// The environment PiBoard hands to every child process it spawns.
 ///
 /// A GUI launch inherits launchd's environment, whose `PATH` is only `/usr/bin:/bin:/usr/sbin:/sbin`.

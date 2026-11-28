@@ -249,7 +249,13 @@ final class RuntimeSetupRunner {
         )
         state = .running(run)
         activeScript = script
-        session.start(executable: invocation.executable, arguments: invocation.arguments, currentDirectory: homeDirectory)
+        let defaults = package.kind == .claudeCode ? AgentTelemetryDefaults.claude : [:]
+        session.start(command: AgentLaunchCommand(
+            executable: invocation.executable,
+            arguments: invocation.arguments,
+            currentDirectory: homeDirectory,
+            environmentDefaults: defaults
+        ))
         // SwiftTerm returns silently when the fork fails and the session still reads as running.
         guard session.processID != nil else {
             if let script { removeScript(script) }
