@@ -8,6 +8,8 @@ private let changedFilesMaxHeight: CGFloat = 140
 // Extra room for the Open in picker and the trust toggle with its caption.
 private let interfacePickerHeight: CGFloat = 34
 private let trustToggleHeight: CGFloat = 40
+private let claudeAgentToggleHeight: CGFloat = 24
+private let claudeAgentWarningHeight: CGFloat = 30
 private let trustCaption = "Pi cannot ask for trust in chat, so PiBoard asks here. Trusted resources can run code."
 private let preparingSessionMessage = "Preparing session..."
 
@@ -23,6 +25,9 @@ struct TaskPreparationView: View {
     @State private var errorMessage: String?
     @State private var showsStartFreshConfirmation = false
     @State private var planFirst: Bool = false
+    @State private var usesClaudeAgent = true
+    // nil until the agent folders have been read.
+    @State private var claudeAgentFound: Bool?
     @State private var preflight: PreflightState = .checking
     @State private var repositoryInfo: RepositoryInfo?
     // Non-nil while an async worktree step runs; disables every action.
@@ -93,9 +98,23 @@ struct TaskPreparationView: View {
         effectiveInterface == .chat && task?.agent == .pi
     }
 
+    // Only a new session (Start or Start Fresh) takes the agent; a resume keeps the one Claude Code recorded.
+    private var claudeAgentName: String? {
+        agent == .claudeCode ? environment.preferences.claudeLaunchAgent : nil
+    }
+
+    private var launchAgentProfile: String? {
+        usesClaudeAgent ? claudeAgentName : nil
+    }
+
     private var sheetContentHeight: CGFloat {
         let base = isDirtyCurrentTree || showsWorktreeInvalid || missingSession != nil ? expandedSheetHeight : sheetHeight
         return base + (supportsChat ? interfacePickerHeight : 0) + (showsTrustToggle ? trustToggleHeight : 0)
+            + (claudeAgentName != nil ? claudeAgentToggleHeight : 0) + (showsClaudeAgentWarning ? claudeAgentWarningHeight : 0)
+    }
+
+    private var showsClaudeAgentWarning: Bool {
+        claudeAgentName != nil && usesClaudeAgent && claudeAgentFound == false
     }
 
     private var isDirtyCurrentTree: Bool {
@@ -144,6 +163,9 @@ struct TaskPreparationView: View {
         }
         .task(id: runContext) {
             await runPreflight()
+        }
+        .task(id: claudeAgentName) {
+            await checkClaudeAgent()
         }
         .onChange(of: runContext) { _, newValue in
             if newValue == .worktree { sharesCurrentTree = false }
@@ -206,6 +228,18 @@ struct TaskPreparationView: View {
                 Text("The session belongs to \(task.agent.title). Start Fresh to switch.")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
+            }
+            if let claudeAgentName {
+                Toggle("Start with agent \(claudeAgentName)", isOn: $usesClaudeAgent)
+                    .toggleStyle(.checkbox)
+                    .disabled(isBusy)
+                    .accessibilityIdentifier(AccessibilityID.preparationClaudeAgentToggle)
+                if showsClaudeAgentWarning {
+                    Text("No \(claudeAgentName) in ~/.claude/agents or this project's .claude/agents. Claude Code exits at once if it does not know the agent.")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
@@ -507,6 +541,16 @@ struct TaskPreparationView: View {
         Diagnostics.git.info("preflight task=\(taskID.uuidString, privacy: .public) context=\(context.rawValue, privacy: .public) result=\(state.logDescription, privacy: .public)")
     }
 
+    // A worktree checks out the same .claude/agents, so the project root stands for both run contexts.
+    private func checkClaudeAgent() async {
+        claudeAgentFound = nil
+        guard let name = claudeAgentName, let project else { return }
+        let directories = ClaudeAgentDefinitions.directories(cwd: project.path)
+        let names = await Task.detached(priority: .utility) { ClaudeAgentDefinitions.names(in: directories) }.value
+        guard !Task.isCancelled else { return }
+        claudeAgentFound = names.contains(name)
+    }
+
     private func start(task: BoardTask, project: Project) {
         switch runContext {
         case .current:
@@ -539,6 +583,7 @@ struct TaskPreparationView: View {
         errorMessage = nil
         let adapter = environment.agents.adapter(for: task)
         let sessionID = adapter.makeSessionID()
+        let agentProfile = launchAgentProfile
         busyMessage = preparingSessionMessage
         Task {
             defer { busyMessage = nil }
@@ -569,6 +614,7 @@ struct TaskPreparationView: View {
                         cwd: cwd,
                         prompt: launchPrompt,
                         sessionID: sessionID,
+                        agentProfile: agentProfile,
                         sharesCurrentTree: sharesCurrentTree
                     )
                 case .chat:

@@ -6,6 +6,8 @@ struct ClaudeCodeAgent: AgentAdapter {
     static let nameFlag = "--name"
     static let resumeFlag = "--resume"
     static let settingsFlag = "--settings"
+    // One `--agent=<name>` element, so a name can never be read as an option.
+    static let agentFlagPrefix = "--agent="
     static let endOfOptions = "--"
 
     let kind = AgentKind.claudeCode
@@ -33,13 +35,15 @@ struct ClaudeCodeAgent: AgentAdapter {
     func launchCommand(mode: AgentLaunchMode, cwd: URL) throws -> (command: AgentLaunchCommand, runtimeVersion: String) {
         let arguments: [String]
         switch mode {
-        case .newSession(let sessionID, let name, let initialPrompt):
+        case .newSession(let sessionID, let name, let initialPrompt, let agentProfile):
             try validate(sessionID)
             // The prompt stays last, after `--`, so a leading `-` is not read as an option.
             arguments = [Self.sessionIDFlag, sessionID] + (name.map { [Self.nameFlag, $0] } ?? [])
+                + (agentProfile.map { [Self.agentFlagPrefix + $0] } ?? [])
                 + settingsArguments(sessionID: sessionID) + (initialPrompt.map { [Self.endOfOptions, $0] } ?? [])
         case .resume(let sessionID):
             try validate(sessionID)
+            // Claude Code records the agent in the session file and restores it on resume.
             arguments = [Self.resumeFlag, sessionID] + settingsArguments(sessionID: sessionID)
         }
         let active: (version: String, entry: URL)

@@ -36,7 +36,7 @@ struct OpenCodeAgent: AgentAdapter {
         let sessionID: String
         let initialPrompt: String?
         switch mode {
-        case .newSession(let id, _, let prompt):
+        case .newSession(let id, _, let prompt, _):
             sessionID = id
             initialPrompt = prompt
         case .resume(let id):

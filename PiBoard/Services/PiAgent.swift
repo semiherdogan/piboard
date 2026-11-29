@@ -39,7 +39,7 @@ struct PiAgent: AgentAdapter {
     func launchCommand(mode: AgentLaunchMode, cwd: URL) throws -> (command: AgentLaunchCommand, runtimeVersion: String) {
         let piMode: PiLaunchCommand.Mode
         switch mode {
-        case .newSession(let sessionID, let name, let initialPrompt):
+        case .newSession(let sessionID, let name, let initialPrompt, _):
             piMode = .newSession(sessionID: try parse(sessionID), name: name, initialPrompt: initialPrompt)
         case .resume(let sessionID):
             piMode = .resume(sessionID: try parse(sessionID))
@@ -62,7 +62,7 @@ struct PiAgent: AgentAdapter {
     ) throws -> (command: AgentLaunchCommand, runtimeVersion: String)? {
         let piMode: PiLaunchCommand.Mode
         switch mode {
-        case .newSession(let sessionID, let name, _):
+        case .newSession(let sessionID, let name, _, _):
             piMode = .rpcNewSession(sessionID: try parse(sessionID), name: name, approveProject: approveProject)
         case .resume(let sessionID):
             piMode = .rpcResume(sessionID: try parse(sessionID), approveProject: approveProject)

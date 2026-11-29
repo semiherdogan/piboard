@@ -418,6 +418,18 @@ struct AppPreferencesTests {
         #expect(AppPreferences(database: database).claudeCommitMessageModel == " x ")
     }
 
+    @Test func claudeDefaultAgentRoundTripsAndNormalizes() throws {
+        let database = try makeDatabase()
+        let first = AppPreferences(database: database)
+        #expect(first.claudeLaunchAgent == nil)
+        first.claudeDefaultAgent = "  \n"
+        #expect(first.claudeLaunchAgent == nil)
+        first.claudeDefaultAgent = " architect "
+        #expect(first.claudeLaunchAgent == "architect")
+
+        #expect(AppPreferences(database: database).claudeDefaultAgent == " architect ")
+    }
+
     @Test func disablingPiMovesTheCommitMessageAgentToTheFirstEnabled() throws {
         let preferences = AppPreferences(database: try makeDatabase())
         #expect(preferences.commitMessageAgent == .pi)

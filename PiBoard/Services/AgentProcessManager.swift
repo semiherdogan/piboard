@@ -143,6 +143,7 @@ final class AgentProcessManager {
         cwd: URL,
         prompt: String,
         sessionID: String,
+        agentProfile: String? = nil,
         sharesCurrentTree: Bool = false
     ) throws -> PTYSession {
         try launch(
@@ -150,7 +151,7 @@ final class AgentProcessManager {
             project: project,
             runContext: runContext,
             cwd: cwd,
-            mode: .newSession(sessionID: sessionID, name: task.title, initialPrompt: prompt.isEmpty ? nil : prompt),
+            mode: .newSession(sessionID: sessionID, name: task.title, initialPrompt: prompt.isEmpty ? nil : prompt, agentProfile: agentProfile),
             sharesCurrentTree: sharesCurrentTree
         )
     }
@@ -466,7 +467,7 @@ final class AgentProcessManager {
         // The source describes the running session, and a chat session reports through RPC events whatever the adapter's pty source is.
         beginRuntime(taskID: task.id, runtimeVersion: launch.runtimeVersion, source: .rpcEvents)
         switch mode {
-        case .newSession(_, _, let initialPrompt): session.start(initialPrompt: initialPrompt)
+        case .newSession(_, _, let initialPrompt, _): session.start(initialPrompt: initialPrompt)
         case .resume: session.resume()
         }
         let pid = session.processID

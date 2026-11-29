@@ -47,6 +47,18 @@ struct ClaudeCodeAgentTests {
         #expect(resumed.command.arguments == [ClaudeCodeAgent.resumeFlag, sessionID])
     }
 
+    @Test func agentProfileIsOneElementBeforeThePrompt() throws {
+        let launch = try makeAgent().launchCommand(
+            mode: .newSession(sessionID: sessionID, name: "Task", initialPrompt: "Fix it", agentProfile: "architect"),
+            cwd: cwd
+        )
+
+        #expect(launch.command.arguments == [
+            ClaudeCodeAgent.sessionIDFlag, sessionID, ClaudeCodeAgent.nameFlag, "Task", ClaudeCodeAgent.agentFlagPrefix + "architect",
+            ClaudeCodeAgent.endOfOptions, "Fix it",
+        ])
+    }
+
     @Test func newSessionWithoutNameOrPrompt() throws {
         let launch = try makeAgent().launchCommand(mode: .newSession(sessionID: sessionID, name: nil, initialPrompt: nil), cwd: cwd)
 

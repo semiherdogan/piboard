@@ -62,6 +62,14 @@ struct ClaudeCodeRuntimeSettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            Section("Sessions") {
+                TextField("Default Agent", text: $preferences.claudeDefaultAgent, prompt: Text("agent name, e.g. architect"))
+                    .accessibilityIdentifier(AccessibilityID.claudeDefaultAgentField)
+                Text("New sessions start with claude --agent <name>; the preparation sheet can turn it off per task. Agents are defined in ~/.claude/agents or the project's .claude/agents. Leave empty to start without an agent.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Commit Messages") {
                 TextField("Model", text: $preferences.claudeCommitMessageModel, prompt: Text("model name or alias"))
                 Text("Used when Claude Code is the commit message agent (General). Leave empty to let Claude Code choose.")

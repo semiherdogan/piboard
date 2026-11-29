@@ -175,6 +175,22 @@ struct AgentProcessManagerTests {
         #expect(manager.sessions.isEmpty)
     }
 
+    @Test func startPassesTheAgentProfileToTheAdapter() throws {
+        let projectPath = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: projectPath) }
+        let project = Project(id: UUID(), name: "Test", path: projectPath, defaultAgent: .default, createdAt: Date(), updatedAt: Date())
+        let adapter = FakeAgentAdapter(launchResult: .failure(AgentAdapterError.runtimeNotReady))
+        let manager = AgentProcessManager(agents: AgentRegistry([adapter]))
+        let task = makeTask(projectID: project.id)
+        let sessionID = adapter.makeSessionID()
+
+        _ = try? manager.start(
+            task: task, project: project, runContext: .current, cwd: projectPath, prompt: "go", sessionID: sessionID, agentProfile: "architect"
+        )
+
+        #expect(adapter.launches == [.newSession(sessionID: sessionID, name: task.title, initialPrompt: "go", agentProfile: "architect")])
+    }
+
     @Test func invalidSessionIDFromTheAdapterMapsToLaunchError() throws {
         let projectPath = try makeTempDirectory()
         defer { try? FileManager.default.removeItem(at: projectPath) }

@@ -23,12 +23,13 @@ struct AgentLaunchCommand: Equatable, Sendable {
 }
 
 enum AgentLaunchMode: Equatable, Sendable {
-    case newSession(sessionID: String, name: String?, initialPrompt: String?)
+    /// `agentProfile` names an agent definition inside the tool (Claude Code `--agent`); adapters without one ignore it.
+    case newSession(sessionID: String, name: String?, initialPrompt: String?, agentProfile: String? = nil)
     case resume(sessionID: String)
 
     var sessionID: String {
         switch self {
-        case .newSession(let sessionID, _, _), .resume(let sessionID): sessionID
+        case .newSession(let sessionID, _, _, _), .resume(let sessionID): sessionID
         }
     }
 }

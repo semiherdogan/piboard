@@ -215,6 +215,14 @@ final class AppPreferences {
         }
     }
 
+    /// Agent name passed as `--agent` to new interactive Claude Code sessions, as typed in Settings.
+    var claudeDefaultAgent: String {
+        didSet {
+            guard claudeDefaultAgent != oldValue else { return }
+            try? settingsRepository.set(.claudeDefaultAgent, value: claudeDefaultAgent)
+        }
+    }
+
     /// One path per line, as typed in Settings.
     var headlessExtensionPaths: String {
         didSet {
@@ -287,6 +295,11 @@ final class AppPreferences {
         return model.isEmpty ? nil : model
     }
 
+    var claudeLaunchAgent: String? {
+        let name = claudeDefaultAgent.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? nil : name
+    }
+
     var headlessOptions: PiHeadlessOptions {
         let model = commitMessageModel.trimmingCharacters(in: .whitespacesAndNewlines)
         let extensions = headlessExtensionPaths
@@ -350,6 +363,7 @@ final class AppPreferences {
         headlessExtensionPaths = settingsRepository.get(.headlessExtensionPaths) ?? ""
         commitMessageAgent = settingsRepository.get(.commitMessageAgent).flatMap(AgentKind.init(rawValue:)) ?? AgentKind.default
         claudeCommitMessageModel = settingsRepository.get(.claudeCommitMessageModel) ?? ""
+        claudeDefaultAgent = settingsRepository.get(.claudeDefaultAgent) ?? ""
         terminalProgressHintDismissed = settingsRepository.getBool(.terminalProgressHintDismissed) ?? false
         enabledAgents = Self.decodeEnabledAgents(settingsRepository.get(.enabledAgents))
         agentExecutablePaths = Self.decodeExecutablePaths(settingsRepository.get(.agentExecutablePaths))
