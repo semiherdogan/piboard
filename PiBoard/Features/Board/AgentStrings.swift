@@ -41,6 +41,10 @@ enum AgentStrings {
     static func alreadyRunningInTree(owner: String, _ kind: AgentKind) -> String {
         "\(owner) is already running \(kind.title) in this working tree."
     }
+    static func stopOwnerAndResume(owner: String, _ kind: AgentKind) -> String { "Stop \(kind.title) in \u{201C}\(owner)\u{201D} and Resume" }
+    static func ownerStillWorkingQuestion(owner: String, _ kind: AgentKind) -> String {
+        "\(kind.title) is still working in \u{201C}\(owner)\u{201D}. Stop it?"
+    }
     static func stopBeforeRemovingWorktree(_ kind: AgentKind) -> String {
         "Stop the \(kind.title) session before removing the worktree."
     }

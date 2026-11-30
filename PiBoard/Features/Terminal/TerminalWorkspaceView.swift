@@ -56,6 +56,10 @@ struct TerminalWorkspaceView: View {
         environment.processes.runtimeState(for: taskID)
     }
 
+    private var lockOwnerIsActive: Bool {
+        currentTreeBusyOwner.map { environment.processes.runtimeState(for: $0).isActive } ?? false
+    }
+
     private var session: PTYSession? {
         environment.processes.session(for: taskID)
     }
@@ -98,6 +102,12 @@ struct TerminalWorkspaceView: View {
             DispatchQueue.main.async { session?.focusTerminal() }
             await fetchCurrentBranch()
             await fetchRemoteURL()
+        }
+        // The resume was refused only for the lock, so it runs once the owner exits. Clearing the owner (task switch, resume) also
+        // flips the value, hence the owner check; Stop and Resume resumes itself (isCheckingResume).
+        .onChange(of: lockOwnerIsActive) { wasActive, isActive in
+            guard wasActive, !isActive, currentTreeBusyOwner != nil, !isCheckingResume, let task else { return }
+            resume(task: task)
         }
         // Attach-time focus is not enough: the view can appear after other controls already took the keyboard.
         .onChange(of: session?.state) { _, state in
@@ -369,10 +379,11 @@ struct TerminalWorkspaceView: View {
                 )
                 .padding(8)
             }
-            if let currentTreeBusyOwner, let task {
+            // The not-running view carries the lock itself; the banner covers an exited session that stays on screen.
+            if let currentTreeBusyOwner, let task, !showsNotRunningView(for: task) {
                 BannerView(
                     systemImage: "lock.fill",
-                    title: AgentStrings.alreadyRunningInTree(owner: ownerTitle(for: currentTreeBusyOwner), task.agent),
+                    title: AgentStrings.alreadyRunningInTree(owner: ownerTitle(for: currentTreeBusyOwner), ownerAgent(for: currentTreeBusyOwner) ?? task.agent),
                     message: "Resuming anyway runs both agents on the same files. Use this for questions, not for changes.",
                     actionTitle: "Resume Anyway",
                     action: {
@@ -439,7 +450,7 @@ struct TerminalWorkspaceView: View {
         case .terminal:
             terminalArea
         case .chat:
-            ConversationView(taskID: taskID, isCheckingResume: isCheckingResume) {
+            ConversationView(taskID: taskID, isCheckingResume: isCheckingResume, treeLock: task.flatMap(treeLock(for:))) {
                 if let task { resume(task: task) }
             }
         }
@@ -468,9 +479,46 @@ struct TerminalWorkspaceView: View {
     @ViewBuilder
     private var notRunningView: some View {
         if let task {
-            SessionNotRunningView(task: task, isCheckingResume: isCheckingResume, onResume: { resume(task: task) })
+            SessionNotRunningView(task: task, isCheckingResume: isCheckingResume, treeLock: treeLock(for: task), onResume: { resume(task: task) })
         } else {
             ContentUnavailableView("Task Not Found", systemImage: "exclamationmark.triangle")
+        }
+    }
+
+    private func showsNotRunningView(for task: BoardTask) -> Bool {
+        switch task.interface {
+        case .terminal: session == nil
+        case .chat: environment.processes.conversation(for: taskID) == nil
+        }
+    }
+
+    private func treeLock(for task: BoardTask) -> SessionTreeLock? {
+        guard let currentTreeBusyOwner else { return nil }
+        return SessionTreeLock(
+            ownerTaskID: currentTreeBusyOwner,
+            onStopOwnerAndResume: { stopOwnerAndResume(task: task, ownerTaskID: currentTreeBusyOwner) },
+            onResumeAnyway: {
+                sharesCurrentTree = true
+                resume(task: task)
+            }
+        )
+    }
+
+    // The owner releases the lock when its process exits, so a plain resume takes it afterwards.
+    private func stopOwnerAndResume(task: BoardTask, ownerTaskID: UUID) {
+        resumeError = nil
+        isCheckingResume = true
+        let startedFor = taskID
+        Task {
+            let stopped = await environment.processes.stopAndWait(taskID: ownerTaskID)
+            guard shownTaskID == startedFor else { return }
+            isCheckingResume = false
+            guard stopped else {
+                resumeError = AgentProcessManager.stillRunningMessage
+                return
+            }
+            sharesCurrentTree = false
+            resume(task: task)
         }
     }
 
@@ -601,5 +649,9 @@ struct TerminalWorkspaceView: View {
 
     private func ownerTitle(for taskID: UUID) -> String {
         board.tasks.first { $0.id == taskID }?.title ?? "Another task"
+    }
+
+    private func ownerAgent(for taskID: UUID) -> AgentKind? {
+        board.tasks.first { $0.id == taskID }?.agent
     }
 }

@@ -30,6 +30,7 @@ private let errorBannerSystemImage = "exclamationmark.triangle.fill"
 struct ConversationView: View {
     let taskID: UUID
     let isCheckingResume: Bool
+    var treeLock: SessionTreeLock? = nil
     let onResume: () -> Void
     @Environment(AppEnvironment.self) private var environment
 
@@ -42,7 +43,7 @@ struct ConversationView: View {
             if let session = environment.processes.conversation(for: taskID) {
                 ConversationContent(task: task, session: session, isCheckingResume: isCheckingResume, onResume: onResume)
             } else {
-                SessionNotRunningView(task: task, isCheckingResume: isCheckingResume, onResume: onResume)
+                SessionNotRunningView(task: task, isCheckingResume: isCheckingResume, treeLock: treeLock, onResume: onResume)
             }
         } else {
             ContentUnavailableView("Task Not Found", systemImage: "exclamationmark.triangle")
