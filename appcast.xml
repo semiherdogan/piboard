@@ -3,6 +3,46 @@
     <channel>
         <title>PiBoard</title>
         <item>
+            <title>0.8.0</title>
+            <pubDate>Mon, 30 Nov 2026 04:49:01 +0000</pubDate>
+            <sparkle:version>156</sparkle:version>
+            <sparkle:shortVersionString>0.8.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[Everything from the 0.6.x and 0.7.x betas since 0.6.0.
+
+### New
+- **More agents.** OpenCode and Claude Code run next to Pi, each from your own install. Pick the agent per project and per task; turn agents on or off in their Settings tab, where they can also be installed and updated. Pi can be switched off if you only use the others.
+- **Migrate to another agent.** "Migrate to <agent>" hands a task's session to another agent, or to a fresh session of the same one, with an editable summary. It works while the agent runs and rolls back if the new agent fails to start.
+- **Claude Code default agent.** Settings > Claude Code > Default Agent starts new sessions with `claude --agent <name>`; the preparation sheet can turn it off per task.
+- **Chat view for Pi (opt-in).** Turn on Settings > General > Chat > Enable Chat to run a Pi session as a native chat with Markdown replies, folded thinking and tool calls, attachments, slash commands, and model and thinking pickers. The same session continues in the terminal.
+- **List view.** Settings > General > Project view, or the toolbar switch, shows every session of a project in one list instead of the board.
+- **Sessions in the sidebar.** Each project lists its running sessions with a status dot and the time of the last activity. Projects can be reordered by drag or Move Up and Move Down.
+- **Task Details sheet.** Replaces the side inspector: double-click a card, use Edit Task..., or the toolbar button.
+- **Session info line.** Under the task header: your last message (hover to read it, click to find it in the terminal), model, turns, tokens, cost and the time of the agent's last reply.
+- **Terminal copy tools.** Copy Last Reply copies the agent's last reply without wrapped line breaks. The right-click menu adds Copy Reply Text and Copy Code. Settings > Terminal adds Select Text Without Shift, Copy on Select and macOS editing keys (⌥⌫, ⌘⌫, ⌥← ⌥→, ⌘← ⌘→).
+- **Header shortcuts.** Copy Path, Open in Finder and the repository web page next to the path; JetBrains IDEs in every Open In menu.
+- **Commit messages by any agent.** Choose Pi, OpenCode or Claude Code to write commit messages, in Settings or from the commit sheet.
+
+### Changed
+- **Locked working tree.** When another task runs in the same working tree, the workspace names it and offers Stop and Resume, Resume Anyway, or Show that task, and resumes by itself once that task stops.
+- Thin overlay scroll bars everywhere, whatever the macOS setting.
+- One size and hover effect for all small header buttons.
+- Pi install and update telemetry and Claude Code metrics and error reporting are off by default; existing environment settings are kept.
+
+### Fixed
+- Option-typed characters such as `|`, `$`, `@`, `#` and `[ ]` on Turkish or German layouts work in the terminal with Use Option as Meta on.
+- Scrolling and plain-drag selection work with Select Text Without Shift on.
+- OpenCode sessions show their real turn count and long sessions are read in full.
+- A Resume Anyway banner no longer carries over to another task.
+]]></description>
+            <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.0/PiBoard-0.8.0.zip" length="48682844" type="application/octet-stream" sparkle:edSignature="v90wZtFCLgj6ih53LSqC4o++uMEpyBCllCPbKJwJMzuF4ILjMSkHuGbAQkWU2fFLz+F8NMFilmuBWZDRGG/WAQ=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.0/PiBoard156-155.delta" sparkle:deltaFrom="155" length="282806" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="wGg6/oVeTuv42c3i8EdXgO2QP9e7m4ySb1wjaizpHHEmvDz+Uy9Zwt8YJJtQyJQKuWxSkqB/z4IGIiZb18aiBQ=="/>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.0/PiBoard156-154.delta" sparkle:deltaFrom="154" length="344102" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="e8Por7xGZrK1O9+2+885L/c+/4xECwmhy+VnU3MFWMlkhEUqQnDw46XFo8Z4vVgm08k7NcU9NBsz7Zfab42ZBw=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.7.5</title>
             <pubDate>Sun, 29 Nov 2026 12:54:14 +0000</pubDate>
             <sparkle:channel>beta</sparkle:channel>
@@ -10,41 +50,9 @@
             <sparkle:shortVersionString>0.7.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[### New
-- **Claude Code default agent.** Settings > Claude Code > Default Agent names an agent from `~/.claude/agents` or the project's `.claude/agents`; new Claude Code sessions start with `claude --agent <name>`. The preparation sheet has a "Start with agent <name>" checkbox to start a task without it, and warns when no agent file with that name is found. A resumed session keeps the agent it was started with.
-]]></description>
             <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.7.5/PiBoard-0.7.5.zip" length="48663798" type="application/octet-stream" sparkle:edSignature="sRPQJbx0AMiZz8RkPobWf/f29Oh5BVrROSSv4I7yUx3CiM707ljWFjReGtlq0X7STB8n+bl32qs8FDag76c9Cg=="/>
             <sparkle:deltas>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.7.5/PiBoard155-154.delta" sparkle:deltaFrom="154" length="294014" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="+hju3e0xGMCjs8usvsAy//5AgY/4HeuWy4S2ct1Mfi/Lc+XmjinpyVBDW+sCOC94yt9Y3QEIvDPRS6B4YHHvDg=="/>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.7.5/PiBoard155-153.delta" sparkle:deltaFrom="153" length="308090" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="G9MzKmv3zpK6+THIqg1YllDVHVPWb6p8B/Bk7H7txKhSQOsnywdYaf7DQEf0d1HPCcbyZeNmlNxtVKFqYxHtCw=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>0.7.4</title>
-            <pubDate>Sat, 28 Nov 2026 09:05:11 +0000</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>154</sparkle:version>
-            <sparkle:shortVersionString>0.7.4</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.7.4/PiBoard-0.7.4.zip" length="48659394" type="application/octet-stream" sparkle:edSignature="q2j4ar63cumTzrwG/gdAptK4Dndkaed/yKJshXaBjTlDmn6ZDAVj8DNIrL0cZurvIeOybneOYogqsEgwOwRsAg=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.7.4/PiBoard154-153.delta" sparkle:deltaFrom="153" length="237494" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="z5aFKm/0AuHNMWj2qHEoE1df8Qi9OLm9OMZSJBI/xIN4VIEfYvuHMBmToDWzpYjAtGGPZJtClYV1wIsD+lDQDw=="/>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.7.4/PiBoard154-152.delta" sparkle:deltaFrom="152" length="283262" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="3XtqgTq6HUdEip32GY5AYxYbbFOb2ObuicQ+9X1rhdI1n7vUQV/ev6IdV2Aw2aEwVttiH8LmXTtG6pfV6YD3Dw=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>0.7.3</title>
-            <pubDate>Sun, 15 Nov 2026 16:49:11 +0000</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>153</sparkle:version>
-            <sparkle:shortVersionString>0.7.3</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.7.3/PiBoard-0.7.3.zip" length="48658702" type="application/octet-stream" sparkle:edSignature="ZWw9eqHboV74qYGulV4Oc5yz+QMa8kqHWaGtj91kH5kPv8POl5a2+YYHxSgnRc55B9l+7dQXyb6OTbpMrgApDw=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.7.3/PiBoard153-152.delta" sparkle:deltaFrom="152" length="257246" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="L1qY7wSlvVLsDrqy+HkOETYfXW4+OAD26zKCPrtN79dB1IQSjOsW7DeiOl+F9+yjSTlaevsTlO80ZvER/LP2Dg=="/>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.7.3/PiBoard153-151.delta" sparkle:deltaFrom="151" length="320806" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="eJaNBzk2cx6FqIzRo85KO7ruMe544bLC04SXfdxyJDr6nldR9xAX9AcHfs0ipFudmLqCvhsOabpv8OAGPYmjDw=="/>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.0/PiBoard155-154.delta" sparkle:deltaFrom="154" length="294014" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="+hju3e0xGMCjs8usvsAy//5AgY/4HeuWy4S2ct1Mfi/Lc+XmjinpyVBDW+sCOC94yt9Y3QEIvDPRS6B4YHHvDg=="/>
             </sparkle:deltas>
         </item>
         <item>
