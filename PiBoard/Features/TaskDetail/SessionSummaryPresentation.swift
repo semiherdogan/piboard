@@ -8,6 +8,8 @@ enum SessionSummaryPresentation {
     private static let millionSuffix = "M"
     private static let compactFractionDigits = 1
     private static let posixLocaleIdentifier = "en_US_POSIX"
+    // Claude Code's own banner writes the agent as "@name".
+    private static let agentProfilePrefix = "@"
     // Below a narrow terminal's width, so the search term stays on one screen line.
     private static let promptSearchLength = 40
     // A shorter leftover of a stripped line matches too much of an agent's own output; a typed line is always kept.
@@ -29,10 +31,12 @@ enum SessionSummaryPresentation {
         count == 1 ? "1 turn" : "\(count) turns"
     }
 
-    /// Model, turns, tokens and, when the provider reports one, cost: the right side of the terminal's info strip.
+    /// Agent, model, turns, tokens and, when the provider reports one, cost: the right side of the terminal's info strip.
     static func stripDetails(_ summary: SessionSummary) -> [String] {
         var details: [String] = []
-        if let model = summary.model { details.append(model) }
+        if let agentProfile = summary.agentProfile { details.append(agentProfilePrefix + agentProfile) }
+        // pi-open-agents reports the agent as the model (provider "profile"); one mention is enough.
+        if let model = summary.model, model != summary.agentProfile { details.append(model) }
         details.append(turns(summary.turnCount))
         details.append(tokens(summary.usage))
         if summary.usage.cost > 0 { details.append(cost(summary.usage.cost)) }

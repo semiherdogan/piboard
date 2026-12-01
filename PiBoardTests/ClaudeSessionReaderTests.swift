@@ -34,6 +34,24 @@ struct ClaudeSessionReaderTests {
         #expect(summary.lastActivity == ISO8601Format.date(from: "2026-10-29T19:26:57.670Z"))
     }
 
+    @Test func agentSettingGivesTheNewestAgent() throws {
+        let entries = [#"{"type":"agent-setting","agentSetting":"explorer","sessionId":"s"}"#] + lines
+            + [#"{"type":"agent-setting","agentSetting":"architect","sessionId":"s"}"#]
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("piboard-claude-\(UUID().uuidString).jsonl")
+        try Data(entries.joined(separator: "\n").utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+
+        #expect(try ClaudeSessionReader.read(file: file).agentProfile == "architect")
+    }
+
+    @Test func noAgentSettingMeansNoAgent() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("piboard-claude-\(UUID().uuidString).jsonl")
+        try Data(lines.joined(separator: "\n").utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+
+        #expect(try ClaudeSessionReader.read(file: file).agentProfile == nil)
+    }
+
     @Test func lastReplyTimeBelongsToTheLastAssistantMessageWithText() throws {
         let entries = lines + [
             #"{"type":"user","timestamp":"2026-10-29T19:27:10.000Z","message":{"role":"user","content":"Again"}}"#,

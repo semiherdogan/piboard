@@ -5,6 +5,7 @@ enum ClaudeSessionReader {
     private enum Key {
         static let type = "type"
         static let customTitle = "customTitle"
+        static let agentSetting = "agentSetting"
         static let isMeta = "isMeta"
         static let isCompactSummary = "isCompactSummary"
         static let message = "message"
@@ -30,6 +31,7 @@ enum ClaudeSessionReader {
         static let user = "user"
         static let assistant = "assistant"
         static let costState = "cost-state"
+        static let agentSetting = "agent-setting"
     }
 
     private enum BlockType {
@@ -144,6 +146,9 @@ enum ClaudeSessionReader {
             if let title = entry[Key.customTitle] as? String {
                 summary.name = title
             }
+        case EntryType.agentSetting:
+            // Rewritten on every launch and resume; the newest one is the agent in effect.
+            summary.agentProfile = (entry[Key.agentSetting] as? String).flatMap { $0.isEmpty ? nil : $0 }
         case EntryType.user:
             if hasUserText(message?[Key.content]) {
                 summary.turnCount += 1

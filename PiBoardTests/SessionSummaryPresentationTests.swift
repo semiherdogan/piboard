@@ -32,6 +32,16 @@ struct SessionSummaryPresentationTests {
         #expect(details.last?.contains("0.50") == true)
     }
 
+    @Test func stripDetailsLeadWithTheAgentAndDropAModelThatRepeatsIt() {
+        var summary = SessionSummary()
+        summary.agentProfile = "architect"
+        summary.model = "claude-opus-5-5"
+        #expect(SessionSummaryPresentation.stripDetails(summary).prefix(2) == ["@architect", "claude-opus-5-5"])
+
+        summary.model = "architect"
+        #expect(SessionSummaryPresentation.stripDetails(summary) == ["@architect", "0 turns", "0 in, 0 out"])
+    }
+
     @Test func stripDetailsLeaveOutAMissingModelAndAZeroCost() {
         var summary = SessionSummary()
         summary.turnCount = 3

@@ -23,7 +23,12 @@ enum PiSessionReader {
         static let total = "total"
         static let arguments = "arguments"
         static let path = "path"
+        static let customType = "customType"
+        static let data = "data"
     }
+
+    // Written by agent extensions such as pi-open-agents; `data.name` is null when the agent is cleared.
+    private static let activeAgentCustomType = "active_agent"
 
     private enum EntryType {
         static let message = "message"
@@ -32,6 +37,7 @@ enum PiSessionReader {
         static let usage = "usage"
         static let compaction = "compaction"
         static let branchSummary = "branch_summary"
+        static let custom = "custom"
     }
 
     private enum Role {
@@ -62,7 +68,8 @@ enum PiSessionReader {
         #""type":"model_change""#,
         #""type":"usage""#,
         #""type":"compaction""#,
-        #""type":"branch_summary""#
+        #""type":"branch_summary""#,
+        #""customType":"active_agent""#
     ].map { Data($0.utf8) }
     // A transcript only needs message entries; tool output lines are the large ones, so they are skipped unparsed.
     private static let messageMarker = Data(#""type":"message""#.utf8)
@@ -148,6 +155,9 @@ enum PiSessionReader {
             }
         case EntryType.usage, EntryType.compaction, EntryType.branchSummary:
             addUsage(of: entry, to: &state)
+        case EntryType.custom where entry[Key.customType] as? String == activeAgentCustomType:
+            let name = (entry[Key.data] as? [String: Any])?[Key.name] as? String
+            state.summary.agentProfile = name.flatMap { $0.isEmpty ? nil : $0 }
         default:
             break
         }

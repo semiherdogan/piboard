@@ -35,6 +35,8 @@ struct SessionSummary: Equatable, Sendable {
     var assistantMessageCount = 0
     /// Last `model_change`, else the model named by the latest assistant message.
     var model: String?
+    /// Agent definition the session runs as (Claude Code `--agent`, a Pi agent extension's active agent); nil for none.
+    var agentProfile: String?
     var usage = Usage()
     /// Newest entry timestamp in the file.
     var lastActivity: Date?

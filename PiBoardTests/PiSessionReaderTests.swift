@@ -74,6 +74,16 @@ struct PiSessionReaderTests {
         #expect(summary.model == "model-b")
     }
 
+    @Test func activeAgentFollowsTheNewestEntryAndClearsOnNull() {
+        let set = #"{"type":"custom","customType":"active_agent","data":{"name":"architect"},"id":"a1","timestamp":"2026-10-06T13:02:06.000Z"}"#
+        let cleared = #"{"type":"custom","customType":"active_agent","data":{"name":null},"id":"a2","timestamp":"2026-10-06T13:02:07.000Z"}"#
+        let other = #"{"type":"custom","customType":"something_else","data":{"name":"x"},"id":"a3"}"#
+
+        #expect(summarize([Self.header, set, other]).agentProfile == "architect")
+        #expect(summarize([Self.header, set, cleared]).agentProfile == nil)
+        #expect(summarize([Self.header]).agentProfile == nil)
+    }
+
     @Test func usageEntriesCountTowardTotals() {
         let summary = summarize([
             Self.header,
