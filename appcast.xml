@@ -3,43 +3,35 @@
     <channel>
         <title>PiBoard</title>
         <item>
+            <title>0.8.1</title>
+            <pubDate>Tue, 01 Dec 2026 07:46:49 +0000</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>157</sparkle:version>
+            <sparkle:shortVersionString>0.8.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[### New
+- **See which agent a session runs as.** The line under the task header now starts with the agent definition, for example "@architect", when a Claude Code session was started with `--agent` or a Pi agent extension such as pi-open-agents set an active agent. Sessions without one show nothing extra.
+
+### Changed
+- When a Pi agent extension reports the agent as the model, the line shows the agent once instead of twice.
+]]></description>
+            <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.1/PiBoard-0.8.1.zip" length="48683125" type="application/octet-stream" sparkle:edSignature="PCo8tX0gTixfPTCHVr6YkxVzSxOSnLUk6K+XffFM8j8PaPVaGsynNWqgtU8FSA23EbIVbFSXkuEKExV7aXS9CQ=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.1/PiBoard157-156.delta" sparkle:deltaFrom="156" length="192150" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="bJNUhKCo7xAxo5HbCpqb8QBEE21gm7Ddgu4FmAosOesJgJWs7LfNelsKvQn6tCjbpqHylYl4X59PWtk+M+8MAQ=="/>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.1/PiBoard157-155.delta" sparkle:deltaFrom="155" length="287038" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="bVpDVrTfi7I5Lj9QXCv4nVe5uLh8Yl3MCbQhnkQ7WT5PV+H4dyP8EMEA2CPOYy8P56aV3TfWYLTa68qh3B1XBQ=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.8.0</title>
             <pubDate>Mon, 30 Nov 2026 04:49:01 +0000</pubDate>
             <sparkle:version>156</sparkle:version>
             <sparkle:shortVersionString>0.8.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[Everything from the 0.6.x and 0.7.x betas since 0.6.0.
-
-### New
-- **More agents.** OpenCode and Claude Code run next to Pi, each from your own install. Pick the agent per project and per task; turn agents on or off in their Settings tab, where they can also be installed and updated. Pi can be switched off if you only use the others.
-- **Migrate to another agent.** "Migrate to <agent>" hands a task's session to another agent, or to a fresh session of the same one, with an editable summary. It works while the agent runs and rolls back if the new agent fails to start.
-- **Claude Code default agent.** Settings > Claude Code > Default Agent starts new sessions with `claude --agent <name>`; the preparation sheet can turn it off per task.
-- **Chat view for Pi (opt-in).** Turn on Settings > General > Chat > Enable Chat to run a Pi session as a native chat with Markdown replies, folded thinking and tool calls, attachments, slash commands, and model and thinking pickers. The same session continues in the terminal.
-- **List view.** Settings > General > Project view, or the toolbar switch, shows every session of a project in one list instead of the board.
-- **Sessions in the sidebar.** Each project lists its running sessions with a status dot and the time of the last activity. Projects can be reordered by drag or Move Up and Move Down.
-- **Task Details sheet.** Replaces the side inspector: double-click a card, use Edit Task..., or the toolbar button.
-- **Session info line.** Under the task header: your last message (hover to read it, click to find it in the terminal), model, turns, tokens, cost and the time of the agent's last reply.
-- **Terminal copy tools.** Copy Last Reply copies the agent's last reply without wrapped line breaks. The right-click menu adds Copy Reply Text and Copy Code. Settings > Terminal adds Select Text Without Shift, Copy on Select and macOS editing keys (⌥⌫, ⌘⌫, ⌥← ⌥→, ⌘← ⌘→).
-- **Header shortcuts.** Copy Path, Open in Finder and the repository web page next to the path; JetBrains IDEs in every Open In menu.
-- **Commit messages by any agent.** Choose Pi, OpenCode or Claude Code to write commit messages, in Settings or from the commit sheet.
-
-### Changed
-- **Locked working tree.** When another task runs in the same working tree, the workspace names it and offers Stop and Resume, Resume Anyway, or Show that task, and resumes by itself once that task stops.
-- Thin overlay scroll bars everywhere, whatever the macOS setting.
-- One size and hover effect for all small header buttons.
-- Pi install and update telemetry and Claude Code metrics and error reporting are off by default; existing environment settings are kept.
-
-### Fixed
-- Option-typed characters such as `|`, `$`, `@`, `#` and `[ ]` on Turkish or German layouts work in the terminal with Use Option as Meta on.
-- Scrolling and plain-drag selection work with Select Text Without Shift on.
-- OpenCode sessions show their real turn count and long sessions are read in full.
-- A Resume Anyway banner no longer carries over to another task.
-]]></description>
             <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.0/PiBoard-0.8.0.zip" length="48682844" type="application/octet-stream" sparkle:edSignature="v90wZtFCLgj6ih53LSqC4o++uMEpyBCllCPbKJwJMzuF4ILjMSkHuGbAQkWU2fFLz+F8NMFilmuBWZDRGG/WAQ=="/>
             <sparkle:deltas>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.0/PiBoard156-155.delta" sparkle:deltaFrom="155" length="282806" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="wGg6/oVeTuv42c3i8EdXgO2QP9e7m4ySb1wjaizpHHEmvDz+Uy9Zwt8YJJtQyJQKuWxSkqB/z4IGIiZb18aiBQ=="/>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.0/PiBoard156-154.delta" sparkle:deltaFrom="154" length="344102" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="e8Por7xGZrK1O9+2+885L/c+/4xECwmhy+VnU3MFWMlkhEUqQnDw46XFo8Z4vVgm08k7NcU9NBsz7Zfab42ZBw=="/>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.1/PiBoard156-155.delta" sparkle:deltaFrom="155" length="282806" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="wGg6/oVeTuv42c3i8EdXgO2QP9e7m4ySb1wjaizpHHEmvDz+Uy9Zwt8YJJtQyJQKuWxSkqB/z4IGIiZb18aiBQ=="/>
             </sparkle:deltas>
         </item>
         <item>
