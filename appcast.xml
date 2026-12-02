@@ -3,6 +3,26 @@
     <channel>
         <title>PiBoard</title>
         <item>
+            <title>0.8.2</title>
+            <pubDate>Wed, 02 Dec 2026 06:41:38 +0000</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>158</sparkle:version>
+            <sparkle:shortVersionString>0.8.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[### Changed
+- **Migrating a Backlog or Done task no longer starts it.** The task stays in its column and switches to the new agent with the handoff summary as its prompt. Moving it to In Progress opens the preparation sheet, which starts the session.
+
+### New
+- **Claude Code agent in the migration sheet.** Migrating an In Progress task to Claude Code shows the same "Start with agent <name>" checkbox as the preparation sheet when a Default Agent is set.
+]]></description>
+            <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.2/PiBoard-0.8.2.zip" length="48686320" type="application/octet-stream" sparkle:edSignature="pz0ih0HLRuWXw6/Om0HX/0OKSqowNOyc470DgnKdYCb8f5X+gWd2dBG4EbVYMrkMYbN8VWnANti8r5pDupR4Bg=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.2/PiBoard158-157.delta" sparkle:deltaFrom="157" length="275230" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="WK7WpKvK9OZi1dV9bRz+RAOSpCPFoFxJ02abcOEB3vunoppk7oynAcsgq6ndpEP73IPR8jb7MVUdagpGPO70Bg=="/>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.2/PiBoard158-156.delta" sparkle:deltaFrom="156" length="282958" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="1tFx9c5TiROG/uIc3aax7wQC9wmXXYQhYOnCHkC13yGl8E589G5+jrDpnA21rs2eOMiwwFobtG8Ydz7afeWYAw=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.8.1</title>
             <pubDate>Tue, 01 Dec 2026 07:46:49 +0000</pubDate>
             <sparkle:channel>beta</sparkle:channel>
@@ -10,12 +30,6 @@
             <sparkle:shortVersionString>0.8.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[### New
-- **See which agent a session runs as.** The line under the task header now starts with the agent definition, for example "@architect", when a Claude Code session was started with `--agent` or a Pi agent extension such as pi-open-agents set an active agent. Sessions without one show nothing extra.
-
-### Changed
-- When a Pi agent extension reports the agent as the model, the line shows the agent once instead of twice.
-]]></description>
             <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.1/PiBoard-0.8.1.zip" length="48683125" type="application/octet-stream" sparkle:edSignature="PCo8tX0gTixfPTCHVr6YkxVzSxOSnLUk6K+XffFM8j8PaPVaGsynNWqgtU8FSA23EbIVbFSXkuEKExV7aXS9CQ=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.1/PiBoard157-156.delta" sparkle:deltaFrom="156" length="192150" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="bJNUhKCo7xAxo5HbCpqb8QBEE21gm7Ddgu4FmAosOesJgJWs7LfNelsKvQn6tCjbpqHylYl4X59PWtk+M+8MAQ=="/>
