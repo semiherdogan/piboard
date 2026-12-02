@@ -27,6 +27,8 @@ struct SessionMigrationView: View {
     @State private var includeAssistantReplies = SessionHandoffOptions().includeAssistantReplies
     @State private var includeChangedFiles = SessionHandoffOptions().includeChangedFiles
     @State private var planFirst = false
+    @State private var usesClaudeAgent = true
+    @State private var claudeAgentFound: Bool?
     @State private var sharesCurrentTree = false
     @State private var isBusy = false
     @State private var busyMessage = migratingMessage
@@ -57,6 +59,14 @@ struct SessionMigrationView: View {
     private var launch: (context: RunContext, cwd: URL)? {
         guard let task, let project else { return nil }
         return SessionMigration.launchDirectory(task: task, project: project)
+    }
+
+    private var startsSession: Bool {
+        task.map(SessionMigration.startsSession) ?? true
+    }
+
+    private var claudeAgentName: String? {
+        startsSession && target == .claudeCode ? environment.preferences.claudeLaunchAgent : nil
     }
 
     private var sourceIsActive: Bool {
@@ -130,6 +140,9 @@ struct SessionMigrationView: View {
     }
 
     private func headerCaption(task: BoardTask) -> String {
+        guard SessionMigration.startsSession(task) else {
+            return "The task stays in \(task.status.title) and nothing starts now. Moving it to \(TaskStatus.inProgress.title) opens the preparation sheet with the summary below as its prompt, and \(target.title) starts from there. The \(task.agent.title) session stays on disk and is removed when the task is deleted."
+        }
         if task.agent == target {
             return "\(target.title) starts a new session with the summary below as its first prompt. The current session stays on disk and is removed when the task is deleted."
         }
@@ -164,15 +177,27 @@ struct SessionMigrationView: View {
             Toggle("Include changed files", isOn: $includeChangedFiles)
                 .disabled(isEdited || isLoading || isBusy)
                 .help(isEdited ? editedSummaryHelp : "")
-            VStack(alignment: .leading, spacing: 2) {
-                Toggle("Plan first", isOn: $planFirst)
-                Text(planFirstCaption)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+            // A staged migration gets Plan first and the agent choice in the preparation sheet.
+            if startsSession {
+                VStack(alignment: .leading, spacing: 2) {
+                    Toggle("Plan first", isOn: $planFirst)
+                    Text(planFirstCaption)
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+                .disabled(isBusy)
             }
-            .disabled(isBusy)
+            if let claudeAgentName, let project {
+                ClaudeAgentToggle(
+                    agentName: claudeAgentName,
+                    projectPath: project.path,
+                    isOn: $usesClaudeAgent,
+                    isFound: $claudeAgentFound,
+                    isDisabled: isBusy
+                )
+            }
         }
     }
 
@@ -184,10 +209,16 @@ struct SessionMigrationView: View {
     private func runSection(task: BoardTask, project: Project) -> some View {
         let launch = SessionMigration.launchDirectory(task: task, project: project)
         Section("Run") {
-            LabeledContent("Run Context", value: runContextDescription(task: task, context: launch.context))
-            Text(AgentStrings.willRunIn(path: ProjectPathService.abbreviated(launch.cwd), target))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if SessionMigration.startsSession(task) {
+                LabeledContent("Run Context", value: runContextDescription(task: task, context: launch.context))
+                Text(AgentStrings.willRunIn(path: ProjectPathService.abbreviated(launch.cwd), target))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Nothing runs until the task is in \(TaskStatus.inProgress.title).")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             readinessLine
             if let errorMessage {
                 Text(errorMessage)
@@ -289,6 +320,8 @@ struct SessionMigrationView: View {
     }
 
     private var readiness: Readiness {
+        // Runtime, folders and the tree lock are checked by the preparation sheet that starts a staged migration.
+        guard startsSession else { return .ready }
         guard case .ready = environment.runtime(for: target).status else { return .runtimeMissing }
         guard let project, let launch, ProjectPathService.exists(project.path) else { return .projectPathMissing }
         guard ProjectPathService.exists(launch.cwd) else { return .worktreeMissing }
@@ -361,6 +394,7 @@ struct SessionMigrationView: View {
         let adapter = environment.agents.adapter(for: target)
         let sessionID = adapter.makeSessionID()
         let target = target
+        let agentProfile = usesClaudeAgent ? claudeAgentName : nil
         let originalRunContext = task.runContext
         Task {
             defer { isBusy = false }
@@ -380,6 +414,13 @@ struct SessionMigrationView: View {
                     rerender()
                 }
                 busyMessage = migratingMessage
+            }
+            guard SessionMigration.startsSession(task) else {
+                board.stageMigration(task.id, to: target, handoff: handoffText)
+                environment.attention.clear(taskID: task.id)
+                environment.sessionSummaries.forget(taskID: task.id)
+                dismiss()
+                return
             }
             // The target-side session comes first so a failed call leaves nothing written.
             do {
@@ -405,6 +446,7 @@ struct SessionMigrationView: View {
                     cwd: launch.cwd,
                     prompt: launchPrompt,
                     sessionID: sessionID,
+                    agentProfile: agentProfile,
                     sharesCurrentTree: sharesCurrentTree
                 )
                 environment.attention.clear(taskID: task.id)

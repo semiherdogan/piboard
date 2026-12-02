@@ -14,6 +14,15 @@ struct SessionMigrationTests {
         #expect(SessionMigration.canMigrate(makeTask(sessionID: "s")))
     }
 
+    @Test func onlyAnInProgressTaskStartsASession() {
+        var task = makeTask(sessionID: "s")
+        #expect(SessionMigration.startsSession(task))
+        task.status = .backlog
+        #expect(!SessionMigration.startsSession(task))
+        task.status = .done
+        #expect(!SessionMigration.startsSession(task))
+    }
+
     @Test func inactiveSourceNeedsNoConfirmation() {
         #expect(SessionMigration.confirmation(isActive: false, activity: nil) == .none)
         #expect(SessionMigration.confirmation(isActive: false, activity: .working) == .none)

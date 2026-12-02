@@ -33,7 +33,7 @@ enum AccessibilityID {
     static let preparationAgentPicker = "preparationAgentPicker"
     static let preparationInterfacePicker = "preparationInterfacePicker"
     static let preparationTrustToggle = "preparationTrustToggle"
-    static let preparationClaudeAgentToggle = "preparationClaudeAgentToggle"
+    static let claudeAgentToggle = "claudeAgentToggle"
     static let workspaceInterfacePicker = "workspaceInterfacePicker"
     static let chatTimeline = "chatTimeline"
     static let chatComposer = "chatComposer"

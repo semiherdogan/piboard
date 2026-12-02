@@ -496,6 +496,18 @@ final class BoardModel {
         }
     }
 
+    /// Hands a task outside In Progress to another agent without a session; the handoff becomes the prompt
+    /// the preparation sheet starts with. It already carries the original prompt, so nothing is lost.
+    func stageMigration(_ taskID: BoardTask.ID, to agent: AgentKind, handoff: String) {
+        updateTask(taskID) { task in
+            task.previousAgent = task.agent
+            task.previousSessionID = task.sessionID
+            task.agent = agent
+            task.sessionID = nil
+            task.prompt = handoff
+        }
+    }
+
     /// Rolls back a migration whose launch failed; the source session was never touched.
     func undoMigration(_ taskID: BoardTask.ID) {
         updateTask(taskID) { task in

@@ -36,6 +36,11 @@ enum SessionMigration {
         task.sessionID != nil
     }
 
+    /// Only In Progress runs agents; elsewhere the migration is staged and preparation starts it after a move to In Progress.
+    static func startsSession(_ task: BoardTask) -> Bool {
+        task.status == .inProgress
+    }
+
     /// Every enabled agent; the task's own agent is a handoff to a fresh session of it.
     static func targets(for task: BoardTask, enabled: [AgentKind]) -> [AgentKind] {
         enabled

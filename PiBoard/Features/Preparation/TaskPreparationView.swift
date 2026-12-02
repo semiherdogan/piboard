@@ -114,7 +114,7 @@ struct TaskPreparationView: View {
     }
 
     private var showsClaudeAgentWarning: Bool {
-        claudeAgentName != nil && usesClaudeAgent && claudeAgentFound == false
+        claudeAgentName != nil && ClaudeAgentToggle.showsWarning(isOn: usesClaudeAgent, isFound: claudeAgentFound)
     }
 
     private var isDirtyCurrentTree: Bool {
@@ -127,7 +127,7 @@ struct TaskPreparationView: View {
             if let task, let project {
                 header(task: task, project: project)
                 promptSection
-                agentSection(task: task)
+                agentSection(task: task, project: project)
                 interfaceSection(project: project)
                 runInSection
                 statusLine
@@ -163,9 +163,6 @@ struct TaskPreparationView: View {
         }
         .task(id: runContext) {
             await runPreflight()
-        }
-        .task(id: claudeAgentName) {
-            await checkClaudeAgent()
         }
         .onChange(of: runContext) { _, newValue in
             if newValue == .worktree { sharesCurrentTree = false }
@@ -219,7 +216,7 @@ struct TaskPreparationView: View {
         environment.preferences.planFirstSuffix.components(separatedBy: .newlines).first ?? ""
     }
 
-    private func agentSection(task: BoardTask) -> some View {
+    private func agentSection(task: BoardTask, project: Project) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             AgentKindPicker(title: "Agent", selection: $agent, enabled: environment.preferences.agentChoices)
                 .disabled(task.sessionID != nil || isBusy)
@@ -230,16 +227,13 @@ struct TaskPreparationView: View {
                     .foregroundStyle(.tertiary)
             }
             if let claudeAgentName {
-                Toggle("Start with agent \(claudeAgentName)", isOn: $usesClaudeAgent)
-                    .toggleStyle(.checkbox)
-                    .disabled(isBusy)
-                    .accessibilityIdentifier(AccessibilityID.preparationClaudeAgentToggle)
-                if showsClaudeAgentWarning {
-                    Text("No \(claudeAgentName) in ~/.claude/agents or this project's .claude/agents. Claude Code exits at once if it does not know the agent.")
-                        .font(.caption2)
-                        .foregroundStyle(.orange)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                ClaudeAgentToggle(
+                    agentName: claudeAgentName,
+                    projectPath: project.path,
+                    isOn: $usesClaudeAgent,
+                    isFound: $claudeAgentFound,
+                    isDisabled: isBusy
+                )
             }
         }
     }
@@ -539,16 +533,6 @@ struct TaskPreparationView: View {
         }
         preflight = state
         Diagnostics.git.info("preflight task=\(taskID.uuidString, privacy: .public) context=\(context.rawValue, privacy: .public) result=\(state.logDescription, privacy: .public)")
-    }
-
-    // A worktree checks out the same .claude/agents, so the project root stands for both run contexts.
-    private func checkClaudeAgent() async {
-        claudeAgentFound = nil
-        guard let name = claudeAgentName, let project else { return }
-        let directories = ClaudeAgentDefinitions.directories(cwd: project.path)
-        let names = await Task.detached(priority: .utility) { ClaudeAgentDefinitions.names(in: directories) }.value
-        guard !Task.isCancelled else { return }
-        claudeAgentFound = names.contains(name)
     }
 
     private func start(task: BoardTask, project: Project) {

@@ -692,6 +692,27 @@ struct BoardModelTests {
         #expect(reloaded.previousSessionID == "old-session")
     }
 
+    @Test func stagedMigrationKeepsTheColumnAndLeavesTheHandoffAsPrompt() throws {
+        let database = try Database(path: ":memory:")
+        try MigrationRunner.migrate(database)
+        let model = BoardModel(database: database)
+        model.addProject(name: "P", path: URL(fileURLWithPath: "/tmp/stage-migrate"))
+        let projectID = try #require(model.projects.first?.id)
+        model.addTask(title: "T", prompt: "original", to: projectID)
+        let taskID = try #require(model.tasks.first?.id)
+        model.setSessionID("old-session", for: taskID)
+
+        model.stageMigration(taskID, to: .claudeCode, handoff: "handoff")
+
+        let reloaded = try #require(BoardModel(database: database).tasks.first { $0.id == taskID })
+        #expect(reloaded.status == .backlog)
+        #expect(reloaded.agent == .claudeCode)
+        #expect(reloaded.sessionID == nil)
+        #expect(reloaded.prompt == "handoff")
+        #expect(reloaded.previousAgent == .pi)
+        #expect(reloaded.previousSessionID == "old-session")
+    }
+
     @Test func undoMigrationRestoresThePreviousPair() throws {
         let database = try Database(path: ":memory:")
         try MigrationRunner.migrate(database)
