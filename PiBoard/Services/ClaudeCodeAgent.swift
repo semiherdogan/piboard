@@ -41,10 +41,10 @@ struct ClaudeCodeAgent: AgentAdapter {
             arguments = [Self.sessionIDFlag, sessionID] + (name.map { [Self.nameFlag, $0] } ?? [])
                 + (agentProfile.map { [Self.agentFlagPrefix + $0] } ?? [])
                 + settingsArguments(sessionID: sessionID) + (initialPrompt.map { [Self.endOfOptions, $0] } ?? [])
-        case .resume(let sessionID):
+        case .resume(let sessionID, let agentProfile):
             try validate(sessionID)
-            // Claude Code records the agent in the session file and restores it on resume.
-            arguments = [Self.resumeFlag, sessionID] + settingsArguments(sessionID: sessionID)
+            arguments = [Self.resumeFlag, sessionID] + (agentProfile.map { [Self.agentFlagPrefix + $0] } ?? [])
+                + settingsArguments(sessionID: sessionID)
         }
         let active: (version: String, entry: URL)
         do {
@@ -86,6 +86,11 @@ struct ClaudeCodeAgent: AgentAdapter {
             else { return nil }
             return try? ClaudeSessionReader.read(file: file)
         }.value
+    }
+
+    // A resume restores the agent's prompt and tools from the session file but not its `model`, so the flag goes again.
+    func resumeAgentProfile(id: String, cwd: URL) async -> String? {
+        await readSessionSummary(id: id, cwd: cwd)?.agentProfile
     }
 
     func readSessionTranscript(id: String, cwd: URL) async -> SessionTranscript? {

@@ -209,6 +209,24 @@ struct AgentSessionResumerTests {
         #expect(adapter.conversationLaunches.isEmpty)
     }
 
+    @Test func terminalResumePassesTheSessionsAgentProfile() async throws {
+        let projectPath = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: projectPath) }
+        let adapter = FakeAgentAdapter(sessionExistsResult: true, resumeAgentProfileResult: "architect")
+        let agents = AgentRegistry([adapter])
+        let manager = AgentProcessManager(agents: agents)
+        let resumer = AgentSessionResumer(processes: manager, worktrees: FakeWorktreeService(), agents: agents)
+        let project = makeProject(path: projectPath)
+        var task = makeTask(projectID: project.id)
+        task.runContext = .current
+        task.sessionID = UUID().uuidString
+        task.interface = .terminal
+
+        _ = await resumer.resume(task: task, project: project, sharesCurrentTree: false)
+
+        #expect(adapter.launches == [.resume(sessionID: task.sessionID ?? "", agentProfile: "architect")])
+    }
+
     private func missingRuntime(root: URL) -> PiRuntimeManager {
         let runtime = PiRuntimeManager(paths: AgentRuntimePaths(root: root))
         runtime.refresh()

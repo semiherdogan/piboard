@@ -41,7 +41,7 @@ struct PiAgent: AgentAdapter {
         switch mode {
         case .newSession(let sessionID, let name, let initialPrompt, _):
             piMode = .newSession(sessionID: try parse(sessionID), name: name, initialPrompt: initialPrompt)
-        case .resume(let sessionID):
+        case .resume(let sessionID, _):
             piMode = .resume(sessionID: try parse(sessionID))
         }
         let resolved: (version: String, launcher: PiLauncher)
@@ -64,7 +64,7 @@ struct PiAgent: AgentAdapter {
         switch mode {
         case .newSession(let sessionID, let name, _, _):
             piMode = .rpcNewSession(sessionID: try parse(sessionID), name: name, approveProject: approveProject)
-        case .resume(let sessionID):
+        case .resume(let sessionID, _):
             piMode = .rpcResume(sessionID: try parse(sessionID), approveProject: approveProject)
         }
         let resolved: (version: String, launcher: PiLauncher)

@@ -39,7 +39,7 @@ struct OpenCodeAgent: AgentAdapter {
         case .newSession(let id, _, let prompt, _):
             sessionID = id
             initialPrompt = prompt
-        case .resume(let id):
+        case .resume(let id, _):
             sessionID = id
             initialPrompt = nil
         }

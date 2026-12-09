@@ -162,6 +162,7 @@ final class AgentProcessManager {
         runContext: RunContext,
         cwd: URL,
         sessionID: String,
+        agentProfile: String? = nil,
         sharesCurrentTree: Bool = false
     ) throws -> PTYSession {
         try launch(
@@ -169,7 +170,7 @@ final class AgentProcessManager {
             project: project,
             runContext: runContext,
             cwd: cwd,
-            mode: .resume(sessionID: sessionID),
+            mode: .resume(sessionID: sessionID, agentProfile: agentProfile),
             sharesCurrentTree: sharesCurrentTree
         )
     }

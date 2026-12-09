@@ -71,6 +71,35 @@ struct ClaudeCodeAgentTests {
         #expect(launch.command.arguments == [ClaudeCodeAgent.resumeFlag, sessionID])
     }
 
+    @Test func resumeRepeatsTheAgentProfileBeforeTheSettings() async throws {
+        let hooks = ClaudeCodeHooks(server: FakeHookServer())
+        let agent = makeAgent(hooks: hooks)
+        try await agent.prepareSession(id: sessionID, title: "Task", cwd: cwd)
+
+        let launch = try agent.launchCommand(mode: .resume(sessionID: sessionID, agentProfile: "architect"), cwd: cwd)
+
+        let settingsJSON = try #require(launch.command.arguments.last)
+        #expect(launch.command.arguments == [
+            ClaudeCodeAgent.resumeFlag, sessionID, ClaudeCodeAgent.agentFlagPrefix + "architect", ClaudeCodeAgent.settingsFlag, settingsJSON,
+        ])
+    }
+
+    @Test func resumeAgentProfileIsTheNewestAgentSettingAndNilWithoutOne() async throws {
+        let projects = try makeProjects()
+        defer { try? FileManager.default.removeItem(at: projects) }
+        let agent = makeAgent(projects: projects)
+        #expect(await agent.resumeAgentProfile(id: sessionID, cwd: cwd) == nil)
+        try writeSession(in: projects, contents: #"{"type":"custom-title","customTitle":"spike"}"#)
+        #expect(await agent.resumeAgentProfile(id: sessionID, cwd: cwd) == nil)
+
+        try writeSession(in: projects, contents: """
+        {"type":"agent-setting","agentSetting":"reviewer"}
+        {"type":"agent-setting","agentSetting":"architect"}
+        """)
+
+        #expect(await agent.resumeAgentProfile(id: sessionID, cwd: cwd) == "architect")
+    }
+
     @Test func hooksSettingsGoAfterTheSessionFlagsAndBeforeThePrompt() async throws {
         let hooks = ClaudeCodeHooks(server: FakeHookServer())
         let agent = makeAgent(hooks: hooks)

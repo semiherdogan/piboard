@@ -47,7 +47,8 @@ struct AgentSessionResumer {
         case .invalid(let reason):
             return .worktreeInvalid(reason)
         }
-        let exists = await agents.adapter(for: task).sessionExists(id: sessionID, cwd: cwd)
+        let adapter = agents.adapter(for: task)
+        let exists = await adapter.sessionExists(id: sessionID, cwd: cwd)
         let result = exists.map { $0 ? "found" : "missing" } ?? "unknown"
         Diagnostics.process.info("session check task=\(task.id.uuidString, privacy: .public) result=\(result, privacy: .public)")
         if exists == false {
@@ -57,7 +58,11 @@ struct AgentSessionResumer {
             let runContext = task.runContext ?? .current
             switch task.interface {
             case .terminal:
-                _ = try processes.resume(task: task, project: project, runContext: runContext, cwd: cwd, sessionID: sessionID, sharesCurrentTree: sharesCurrentTree)
+                let agentProfile = await adapter.resumeAgentProfile(id: sessionID, cwd: cwd)
+                _ = try processes.resume(
+                    task: task, project: project, runContext: runContext, cwd: cwd, sessionID: sessionID,
+                    agentProfile: agentProfile, sharesCurrentTree: sharesCurrentTree
+                )
             case .chat:
                 _ = try processes.resumeConversation(task: task, project: project, runContext: runContext, cwd: cwd, sessionID: sessionID, sharesCurrentTree: sharesCurrentTree)
             }

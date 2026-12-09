@@ -25,11 +25,11 @@ struct AgentLaunchCommand: Equatable, Sendable {
 enum AgentLaunchMode: Equatable, Sendable {
     /// `agentProfile` names an agent definition inside the tool (Claude Code `--agent`); adapters without one ignore it.
     case newSession(sessionID: String, name: String?, initialPrompt: String?, agentProfile: String? = nil)
-    case resume(sessionID: String)
+    case resume(sessionID: String, agentProfile: String? = nil)
 
     var sessionID: String {
         switch self {
-        case .newSession(let sessionID, _, _, _), .resume(let sessionID): sessionID
+        case .newSession(let sessionID, _, _, _), .resume(let sessionID, _): sessionID
         }
     }
 }
@@ -92,12 +92,16 @@ protocol AgentAdapter: Sendable {
     func plannedSessionRemoval(id: String, cwd: URL) -> String?
     func deleteSession(id: String, cwd: URL) async throws
     func readSessionSummary(id: String, cwd: URL) async -> SessionSummary?
+    /// The agent profile to pass again on resume; nil when the tool restores it on its own.
+    func resumeAgentProfile(id: String, cwd: URL) async -> String?
     /// Full text transcript for a handoff to another agent; nil when the session cannot be read.
     func readSessionTranscript(id: String, cwd: URL) async -> SessionTranscript?
 }
 
 extension AgentAdapter {
     var supportsConversation: Bool { false }
+
+    func resumeAgentProfile(id: String, cwd: URL) async -> String? { nil }
 
     @MainActor
     func conversationLaunchCommand(
