@@ -3,6 +3,23 @@
     <channel>
         <title>PiBoard</title>
         <item>
+            <title>0.8.3</title>
+            <pubDate>Thu, 10 Dec 2026 05:41:10 +0000</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>159</sparkle:version>
+            <sparkle:shortVersionString>0.8.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[### Fixed
+- Resuming a Claude Code session that runs as an agent now uses the agent's own model again, instead of falling back to your default model.
+]]></description>
+            <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.3/PiBoard-0.8.3.zip" length="48686021" type="application/octet-stream" sparkle:edSignature="mKovVY0KGCYjBQGjiAF9ULKkhqbMlQ3E31r78NPioNqJiSCB06mKc0h9Q4ZC1fmB7IaKNE9kk4rV20LrCuO4CA=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.3/PiBoard159-158.delta" sparkle:deltaFrom="158" length="190350" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="xnAsoE6KRJluUrRyyI7Af3mNXPob/kbx9HteMkMkDc5+iJVGfeGr6SFKUQCsYTyzod0++HHP7JRXUpt8EIviBQ=="/>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.3/PiBoard159-157.delta" sparkle:deltaFrom="157" length="291430" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="P0DdfnERQKQVhgjcNf62lMQp+zIfBPbsUIvImCjzZkTUd2wgMApILHAi5hRw1v0KvvBhwo8g5tVeeBao5sNbCQ=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.8.2</title>
             <pubDate>Wed, 02 Dec 2026 06:41:38 +0000</pubDate>
             <sparkle:channel>beta</sparkle:channel>
@@ -10,12 +27,6 @@
             <sparkle:shortVersionString>0.8.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[### Changed
-- **Migrating a Backlog or Done task no longer starts it.** The task stays in its column and switches to the new agent with the handoff summary as its prompt. Moving it to In Progress opens the preparation sheet, which starts the session.
-
-### New
-- **Claude Code agent in the migration sheet.** Migrating an In Progress task to Claude Code shows the same "Start with agent <name>" checkbox as the preparation sheet when a Default Agent is set.
-]]></description>
             <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.2/PiBoard-0.8.2.zip" length="48686320" type="application/octet-stream" sparkle:edSignature="pz0ih0HLRuWXw6/Om0HX/0OKSqowNOyc470DgnKdYCb8f5X+gWd2dBG4EbVYMrkMYbN8VWnANti8r5pDupR4Bg=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.2/PiBoard158-157.delta" sparkle:deltaFrom="157" length="275230" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="WK7WpKvK9OZi1dV9bRz+RAOSpCPFoFxJ02abcOEB3vunoppk7oynAcsgq6ndpEP73IPR8jb7MVUdagpGPO70Bg=="/>
@@ -46,19 +57,6 @@
             <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.0/PiBoard-0.8.0.zip" length="48682844" type="application/octet-stream" sparkle:edSignature="v90wZtFCLgj6ih53LSqC4o++uMEpyBCllCPbKJwJMzuF4ILjMSkHuGbAQkWU2fFLz+F8NMFilmuBWZDRGG/WAQ=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.1/PiBoard156-155.delta" sparkle:deltaFrom="155" length="282806" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="wGg6/oVeTuv42c3i8EdXgO2QP9e7m4ySb1wjaizpHHEmvDz+Uy9Zwt8YJJtQyJQKuWxSkqB/z4IGIiZb18aiBQ=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>0.7.5</title>
-            <pubDate>Sun, 29 Nov 2026 12:54:14 +0000</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>155</sparkle:version>
-            <sparkle:shortVersionString>0.7.5</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.7.5/PiBoard-0.7.5.zip" length="48663798" type="application/octet-stream" sparkle:edSignature="sRPQJbx0AMiZz8RkPobWf/f29Oh5BVrROSSv4I7yUx3CiM707ljWFjReGtlq0X7STB8n+bl32qs8FDag76c9Cg=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.0/PiBoard155-154.delta" sparkle:deltaFrom="154" length="294014" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="+hju3e0xGMCjs8usvsAy//5AgY/4HeuWy4S2ct1Mfi/Lc+XmjinpyVBDW+sCOC94yt9Y3QEIvDPRS6B4YHHvDg=="/>
             </sparkle:deltas>
         </item>
         <item>
