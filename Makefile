@@ -15,7 +15,11 @@ APPICON_PREVIEW := Design/appicon-preview.png
 SCREENSHOT_RESULT := build/screenshots.xcresult
 SCREENSHOT_DIR := docs/images
 
-.PHONY: generate build test ui-test screenshots run clean fetch-node verify-bundle appicon release-dry-run
+SITE_DIR := build/site
+SITE_PORT ?= 8080
+SITE_BIND := 127.0.0.1
+
+.PHONY: generate build test ui-test screenshots run clean fetch-node verify-bundle appicon release-dry-run site
 
 fetch-node:
 	scripts/fetch-node.sh
@@ -60,6 +64,11 @@ run: build
 # Local ad-hoc release; the appcast step is skipped unless SPARKLE_PRIVATE_KEY is set.
 release-dry-run:
 	SIGNING_MODE=adhoc VERSION=0.0.0 BUILD_NUMBER=1 CHANNEL=beta OUTPUT_DIR=build/release scripts/release.sh
+
+# Builds the website with the changelog from GitHub Releases and serves it; make site SITE_PORT=9000 picks another port.
+site:
+	scripts/build-site.sh $(SITE_DIR)
+	python3 -m http.server $(SITE_PORT) --bind $(SITE_BIND) --directory $(SITE_DIR)
 
 clean:
 	rm -rf $(PROJECT) build

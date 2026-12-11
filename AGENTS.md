@@ -15,6 +15,7 @@ make test       # PiBoardTests (Swift Testing), builds first
 make ui-test    # PiBoardUITests: randomized monkey test against a fake Pi, about 7 minutes; or ONLY=MonkeyTests/<test> for one test
 make run        # build, quit a running PiBoard, open the Debug app
 make screenshots # regenerate docs/images (README) from demo data through a UI test
+make site       # build the website into build/site and serve it on SITE_PORT (default 8080)
 ```
 
 - `PiBoard.xcodeproj` is generated from `project.yml` and gitignored. New Swift files are picked up automatically; never edit the project file.
@@ -34,7 +35,8 @@ make screenshots # regenerate docs/images (README) from demo data through a UI t
 | `PiBoard/Services` | `AgentProcessManager` (asks the task's `AgentAdapter`, `PiAgent` today, for launch and session checks), `PTYSession`, `PiLaunchCommand`, `PiRuntimeManager`, Git, worktrees, notifications, `PiSessionLocator`; `Services/Conversation` holds the chat driver (`PiRPCDriver`) and `ConversationSession` |
 | `PiBoard/Features` | SwiftUI screens: Board, Preparation, Projects (sidebar), Settings, TaskDetail (task details sheet), Terminal |
 | `PiBoardTests` | One file per subject. Fakes live next to the tests that use them (`FakeGitService`, `FakeWorktreeService`, ...) |
-| `scripts` | `fetch-node.sh` (bundled Node, trimmed), `release.sh` (Sparkle appcast and deltas) |
+| `scripts` | `fetch-node.sh` (bundled Node, trimmed), `release.sh` (Sparkle appcast and deltas), `build-site.sh` (assembles the website) |
+| `site` | Static landing page and in-browser demo (plain HTML/CSS/JS, no build tooling); the changelog is generated from GitHub Releases by `scripts/build-site.sh`, and `.github/workflows/site.yml` deploys it into `gh-pages` next to the appcast |
 | `docs` | `architecture.md`, `development.md`, `user-guide.md`, `testing.md`, `RELEASING.md` (starts with the beta release runbook) |
 
 ## Conventions that are checked in review

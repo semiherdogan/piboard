@@ -1,0 +1,105 @@
+name: Site
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "site/**"
+      - "scripts/build-site.sh"
+      - ".github/workflows/site.yml"
+  # Releases are created with GITHUB_TOKEN, whose events start no workflows, so release: published never fires; this also runs after the appcast publish.
+  workflow_run:
+    workflows:
+      - Release
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Its own group: a queued run in a shared group replaces the pending one and could cancel a pending release.
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+env:
+  PAGES_BRANCH: gh-pages
+  APPCAST_FILE: appcast.xml
+  NOJEKYLL_FILE: .nojekyll
+  PUSH_ATTEMPTS: "3"
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_REQUIRE_CHANGELOG: "1"
+        run: scripts/build-site.sh "$RUNNER_TEMP/site"
+
+      # Plain git so the appcast protection is explicit: no deletions, protected files excluded and checked before the push.
+      - name: Deploy to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          site_dir="$RUNNER_TEMP/site"
+          pages_dir="$RUNNER_TEMP/pages"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          source_sha="$(git rev-parse --short HEAD)"
+          protected=("$APPCAST_FILE" "$NOJEKYLL_FILE")
+          excludes=(--exclude=.git)
+          for name in "${protected[@]}"; do
+            excludes+=("--exclude=$name")
+          done
+
+          for attempt in $(seq 1 "$PUSH_ATTEMPTS"); do
+            echo "Attempt $attempt of $PUSH_ATTEMPTS"
+            rm -rf "$pages_dir"
+            git clone --quiet --depth 1 --single-branch --branch "$PAGES_BRANCH" "$remote" "$pages_dir"
+            if ! before="$(git -C "$pages_dir" rev-parse --verify --quiet "HEAD:$APPCAST_FILE")"; then
+              echo "::error::$APPCAST_FILE is missing on $PAGES_BRANCH; refusing to deploy until a human has looked"
+              exit 1
+            fi
+
+            rsync -a "${excludes[@]}" "$site_dir/" "$pages_dir/"
+            git -C "$pages_dir" add -A
+            if git -C "$pages_dir" diff --cached --quiet; then
+              echo "site unchanged"
+              exit 0
+            fi
+            git -C "$pages_dir" -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "Publish site from $source_sha"
+
+            after="$(git -C "$pages_dir" rev-parse "HEAD:$APPCAST_FILE")"
+            if [[ "$after" != "$before" ]]; then
+              echo "::error::the site commit changed $APPCAST_FILE; refusing to push"
+              exit 1
+            fi
+            changed="$(git -C "$pages_dir" diff --name-only HEAD~1 HEAD)"
+            for name in "${protected[@]}"; do
+              if awk -F/ -v name="$name" '$NF == name { found = 1 } END { exit !found }' <<< "$changed"; then
+                echo "::error::the site commit touches $name; refusing to push"
+                exit 1
+              fi
+            done
+
+            if git -C "$pages_dir" push --quiet origin "HEAD:$PAGES_BRANCH"; then
+              echo "Published site from $source_sha"
+              exit 0
+            fi
+            echo "::warning::push to $PAGES_BRANCH was rejected; retrying from a fresh clone"
+          done
+          echo "::error::push to $PAGES_BRANCH failed $PUSH_ATTEMPTS times"
+          exit 1

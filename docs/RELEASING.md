@@ -124,6 +124,10 @@ Both channels share one feed, `appcast.xml`. Moving the feed to Cloudflare Pages
 
 `release.sh` also downloads the previous two release archives from GitHub Releases, and `generate_appcast` builds `.delta` files against them. The deltas are uploaded to the new GitHub Release next to the zip, and Sparkle falls back to the full zip when no delta matches the installed build. The first release after enabling this still downloads the full zip, because no delta exists yet for the installed build. `generate_appcast` rewrites every rescanned archive's URL under the new `--download-url-prefix`, so `release.sh` rebuilds each previous zip URL from its file name (`v<version>/PiBoard-<version>.zip`) instead of trusting the feed, and after generation rewrites the zip enclosures back to their own version folders. Deltas stay under the new version, where they are uploaded.
 
+## Website
+
+The website shares the `gh-pages` branch with `appcast.xml`. `.github/workflows/site.yml` builds it with `scripts/build-site.sh` and deploys it after every successful Release run (to refresh the changelog from GitHub Releases), on pushes to `main` that change the site, and by hand. The deploy never deletes files from the branch and refuses to touch `appcast.xml` or `.nojekyll`: they are excluded from the copy and checked again before the push. As a consequence, a site file that is renamed or removed stays published until someone deletes it from `gh-pages` by hand. A site push that lands in the same seconds as a release's appcast publish can make one of the two pushes fail; the site retries from a fresh clone up to three times, and if a push still fails, re-run the failed workflow.
+
 ## Free Apple account: what users see
 
 Without Developer ID the app is ad-hoc signed and not notarized:
