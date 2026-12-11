@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Changelog | PiBoard</title>
+  <meta name="description" content="Release notes for PiBoard, the native macOS Kanban board for coding agents.">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="nav">
+      <a class="brand" href="../"><img src="../assets/icon-256.png" alt="" width="28" height="28">PiBoard</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./" aria-current="page">Changelog</a>
+        <a href="https://github.com/semiherdogan/piboard">GitHub</a>
+      </nav>
+    </header>
+  </div>
+
+  <div class="page-main">
+    <div class="wrap">
+      <a class="back-link" href="../">&larr; Back to PiBoard</a>
+      <h1>Changelog</h1>
+      <main>
+<article class="release" id="v0.8.3">
+  <header class="release-header">
+    <h2><a href="#v0.8.3">v0.8.3</a></h2>
+    <time datetime="2026-12-10">2026-12-10</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>Fixed</h3>
+<ul>
+<li>Resuming a Claude Code session that runs as an agent now uses the agent's own model again, instead of falling back to your default model.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.8.2">
+  <header class="release-header">
+    <h2><a href="#v0.8.2">v0.8.2</a></h2>
+    <time datetime="2026-12-02">2026-12-02</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>Changed</h3>
+<ul>
+<li><strong>Migrating a Backlog or Done task no longer starts it.</strong> The task stays in its column and switches to the new agent with the handoff summary as its prompt. Moving it to In Progress opens the preparation sheet, which starts the session.</li>
+</ul>
+<h3>New</h3>
+<ul>
+<li><strong>Claude Code agent in the migration sheet.</strong> Migrating an In Progress task to Claude Code shows the same "Start with agent " checkbox as the preparation sheet when a Default Agent is set.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.8.1">
+  <header class="release-header">
+    <h2><a href="#v0.8.1">v0.8.1</a></h2>
+    <time datetime="2026-12-01">2026-12-01</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>New</h3>
+<ul>
+<li><strong>See which agent a session runs as.</strong> The line under the task header now starts with the agent definition, for example "<a class="user-mention notranslate" data-hovercard-type="organization" data-hovercard-url="/orgs/architect/hovercard" data-octo-click="hovercard-link-click" data-octo-dimensions="link_type:self" href="https://github.com/architect">@architect</a>", when a Claude Code session was started with <code>--agent</code> or a Pi agent extension such as pi-open-agents set an active agent. Sessions without one show nothing extra.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>When a Pi agent extension reports the agent as the model, the line shows the agent once instead of twice.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.8.0">
+  <header class="release-header">
+    <h2><a href="#v0.8.0">v0.8.0</a></h2>
+    <time datetime="2026-11-30">2026-11-30</time>
+  </header>
+  <div class="release-body"><p>Everything from the 0.6.x and 0.7.x betas since 0.6.0.</p>
+<h3>New</h3>
+<ul>
+<li><strong>More agents.</strong> OpenCode and Claude Code run next to Pi, each from your own install. Pick the agent per project and per task; turn agents on or off in their Settings tab, where they can also be installed and updated. Pi can be switched off if you only use the others.</li>
+<li><strong>Migrate to another agent.</strong> "Migrate to " hands a task's session to another agent, or to a fresh session of the same one, with an editable summary. It works while the agent runs and rolls back if the new agent fails to start.</li>
+<li><strong>Claude Code default agent.</strong> Settings &gt; Claude Code &gt; Default Agent starts new sessions with <code>claude --agent &lt;name&gt;</code>; the preparation sheet can turn it off per task.</li>
+<li><strong>Chat view for Pi (opt-in).</strong> Turn on Settings &gt; General &gt; Chat &gt; Enable Chat to run a Pi session as a native chat with Markdown replies, folded thinking and tool calls, attachments, slash commands, and model and thinking pickers. The same session continues in the terminal.</li>
+<li><strong>List view.</strong> Settings &gt; General &gt; Project view, or the toolbar switch, shows every session of a project in one list instead of the board.</li>
+<li><strong>Sessions in the sidebar.</strong> Each project lists its running sessions with a status dot and the time of the last activity. Projects can be reordered by drag or Move Up and Move Down.</li>
+<li><strong>Task Details sheet.</strong> Replaces the side inspector: double-click a card, use Edit Task..., or the toolbar button.</li>
+<li><strong>Session info line.</strong> Under the task header: your last message (hover to read it, click to find it in the terminal), model, turns, tokens, cost and the time of the agent's last reply.</li>
+<li><strong>Terminal copy tools.</strong> Copy Last Reply copies the agent's last reply without wrapped line breaks. The right-click menu adds Copy Reply Text and Copy Code. Settings &gt; Terminal adds Select Text Without Shift, Copy on Select and macOS editing keys (⌥⌫, ⌘⌫, ⌥← ⌥→, ⌘← ⌘→).</li>
+<li><strong>Header shortcuts.</strong> Copy Path, Open in Finder and the repository web page next to the path; JetBrains IDEs in every Open In menu.</li>
+<li><strong>Commit messages by any agent.</strong> Choose Pi, OpenCode or Claude Code to write commit messages, in Settings or from the commit sheet.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li><strong>Locked working tree.</strong> When another task runs in the same working tree, the workspace names it and offers Stop and Resume, Resume Anyway, or Show that task, and resumes by itself once that task stops.</li>
+<li>Thin overlay scroll bars everywhere, whatever the macOS setting.</li>
+<li>One size and hover effect for all small header buttons.</li>
+<li>Pi install and update telemetry and Claude Code metrics and error reporting are off by default; existing environment settings are kept.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>Option-typed characters such as <code>|</code>, <code>$</code>, <code>@</code>, <code>#</code> and <code>[ ]</code> on Turkish or German layouts work in the terminal with Use Option as Meta on.</li>
+<li>Scrolling and plain-drag selection work with Select Text Without Shift on.</li>
+<li>OpenCode sessions show their real turn count and long sessions are read in full.</li>
+<li>A Resume Anyway banner no longer carries over to another task.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.7.5">
+  <header class="release-header">
+    <h2><a href="#v0.7.5">v0.7.5</a></h2>
+    <time datetime="2026-11-29">2026-11-29</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>New</h3>
+<ul>
+<li><strong>Claude Code default agent.</strong> Settings &gt; Claude Code &gt; Default Agent names an agent from <code>~/.claude/agents</code> or the project's <code>.claude/agents</code>; new Claude Code sessions start with <code>claude --agent &lt;name&gt;</code>. The preparation sheet has a "Start with agent " checkbox to start a task without it, and warns when no agent file with that name is found. A resumed session keeps the agent it was started with.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.7.4">
+  <header class="release-header">
+    <h2><a href="#v0.7.4">v0.7.4</a></h2>
+    <time datetime="2026-11-28">2026-11-28</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>Changed</h3>
+<ul>
+<li>PiBoard now disables Pi install and update telemetry and Claude Code usage metrics and error reporting by default. Existing environment settings are preserved.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.7.3">
+  <header class="release-header">
+    <h2><a href="#v0.7.3">v0.7.3</a></h2>
+    <time datetime="2026-11-15">2026-11-15</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>Changed</h3>
+<ul>
+<li><strong>Chat is now opt-in.</strong> Turn on Settings &gt; General &gt; Chat &gt; Enable Chat to get the Terminal | Chat choice in task preparation and the task header. With it off, new sessions open in the terminal and the pickers are hidden. A task already in chat keeps its picker so it can switch back to the terminal.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.7.2">
+  <header class="release-header">
+    <h2><a href="#v0.7.2">v0.7.2</a></h2>
+    <time datetime="2026-11-13">2026-11-13</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>New</h3>
+<ul>
+<li><strong>JetBrains IDEs in Open In.</strong> PhpStorm, IntelliJ IDEA, WebStorm, PyCharm, GoLand, RubyMine, CLion, Rider, RustRover and Android Studio appear in every Open In menu and in Settings &gt; General &gt; Editor when they are installed. A file link clicked in the terminal opens the file in them without jumping to the line.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>The small icon buttons in the board header and the task header (copy path, Finder, remote, commit, refresh, interrupt, find, copy last reply, Open In) now share one size, one colour and one hover effect.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.7.1">
+  <header class="release-header">
+    <h2><a href="#v0.7.1">v0.7.1</a></h2>
+    <time datetime="2026-11-13">2026-11-13</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>New</h3>
+<ul>
+<li><strong>When did the agent last reply?</strong> The info strip under the task header now shows the time of the last reply: "14:30" today, "Fri 14:30" this week, the date for older ones. Hover it for the full date.</li>
+<li>In the chat view, each finished "Worked for" line ends with the time the run ended. Hover a message for its full date and time.</li>
+<li>Hover the "8m" or "17h" in the sidebar and the list view to see the exact date and time.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li><strong>Thin scroll bars everywhere.</strong> PiBoard now always uses the thin scroll bars that appear while scrolling, whatever the macOS "Show scroll bars" setting, so they no longer take space from board columns, Settings and sheets. Takes effect after restarting the app.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.7.0">
+  <header class="release-header">
+    <h2><a href="#v0.7.0">v0.7.0</a></h2>
+    <time datetime="2026-11-13">2026-11-13</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>0.7 is the release line with the chat view for Pi and the list view, both first shipped in the 0.6.20 beta.</p>
+<h3>New</h3>
+<ul>
+<li><strong>Migrate a running task.</strong> "Migrate to" is now offered for every task with a session, even while its agent runs. The sheet stops the agent when you confirm, and asks first unless the agent is idle. If the new agent fails to start, the task returns to its previous session, which you can resume.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li><strong>List view: click selects, double-click opens.</strong> A single click no longer jumps into the terminal or chat. Task Details for the selected row are on the toolbar button and under Edit Task in the context menu.</li>
+<li>The selected row in the list view is highlighted in the accent color.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.20">
+  <header class="release-header">
+    <h2><a href="#v0.6.20">v0.6.20</a></h2>
+    <time datetime="2026-11-12">2026-11-12</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>New</h3>
+<ul>
+<li><strong>Chat view for P‍i.</strong> Run a P‍i session as a native chat instead of the terminal: pick Terminal or Chat in the preparation sheet, or switch from the workspace header. The same session continues in the other view.</li>
+<li><strong>Chat composer.</strong> Return sends, Shift+Return adds a line, Escape stops the run. Attach files with the plus button, by dropping them, or by pasting an image. Type <code>/</code> for the commands your P‍i extensions and skills provide. Pick the model and thinking level from the composer.</li>
+<li><strong>Readable timeline.</strong> Replies render Markdown with lists, headings and code blocks you can copy. Thinking and tool calls fold under a "Worked for" line; two buttons in the corner show or hide them.</li>
+<li><strong>List view.</strong> Settings &gt; General &gt; Project view, or the toolbar switch, shows every session of a project in one list instead of the board. New Session goes straight to the preparation sheet.</li>
+<li><strong>P‍i can be switched off.</strong> Settings &gt; P‍i Runtime &gt; Enabled. If you only use Claude Code or O‍penCode, the board no longer asks you to install P‍i.</li>
+<li>The chat shows which P‍i agent is active and the status text of your extensions.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>New tasks use the first enabled agent when the project's default agent is switched off.</li>
+<li>Duplicating a task keeps its agent.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>A "Resume Anyway" banner from one task no longer stays on screen after opening another task, and that task now resumes on its own.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.19">
+  <header class="release-header">
+    <h2><a href="#v0.6.19">v0.6.19</a></h2>
+    <time datetime="2026-11-09">2026-11-09</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>Changed</h3>
+<ul>
+<li><strong>Your last message opens on hover.</strong> Rest the pointer on your message in the line above the terminal and the whole message opens in a popover after a short moment. The message takes less room on that line.</li>
+<li><strong>Finding your message.</strong> A click also tries the message without file paths and links, which agents often show as an attachment. When it is not in the terminal you hear the alert sound instead of a popover.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.18">
+  <header class="release-header">
+    <h2><a href="#v0.6.18">v0.6.18</a></h2>
+    <time datetime="2026-11-08">2026-11-08</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>New</h3>
+<ul>
+<li><strong>Your last message above the terminal.</strong> The line above a task's terminal starts with what you last wrote to the agent. Click it to find it in the terminal; each further click goes one occurrence back, and a message that is no longer on screen opens in a popover. Turn it off in Settings &gt; Terminal &gt; Show Your Last Message.</li>
+<li><strong>macOS editing keys in the terminal.</strong> ⌥⌫ deletes a word, ⌘⌫ the line, ⌥← ⌥→ jump by word, ⌘← ⌘→ go to the start or end of the line. Turn it off in Settings &gt; Terminal &gt; macOS Text Editing Keys.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>Characters your keyboard layout types with Option, such as <code>|</code>, <code>$</code>, <code>@</code>, <code>#</code> and <code>[ ]</code> on Turkish or German layouts, are typed in the terminal again while Use Option as Meta is on.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.17">
+  <header class="release-header">
+    <h2><a href="#v0.6.17">v0.6.17</a></h2>
+    <time datetime="2026-11-07">2026-11-07</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>Changed</h3>
+<ul>
+<li><strong>Easier path buttons.</strong> Copy Path, Open in Finder and the repository button in the board and terminal headers have a larger click area and a hover highlight. Copy Path briefly turns into a check mark after copying, and a disabled Finder button now looks disabled.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.16">
+  <header class="release-header">
+    <h2><a href="#v0.6.16">v0.6.16</a></h2>
+    <time datetime="2026-11-07">2026-11-07</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>New</h3>
+<ul>
+<li><strong>Repository shortcuts in the terminal header.</strong> Next to the path: Copy Path, Open in Finder, and the repository's web page when it has a browsable remote. They act on the task's worktree when it runs in one.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li><strong>PiG is no longer a separate agent.</strong> Tasks and projects that used PiG now run as Pi; their sessions are kept and resume as before. The PiG settings tab is gone.</li>
+<li>The board toolbar has only the Open In menu; the separate "Open in " button is gone.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>OpenCode sessions show their real turn count, and long OpenCode sessions are read in full for the info line and for Migrate to.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.15">
+  <header class="release-header">
+    <h2><a href="#v0.6.15">v0.6.15</a></h2>
+    <time datetime="2026-11-07">2026-11-07</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>New</h3>
+<ul>
+<li><strong>Reorder projects.</strong> Drag a project up or down in the sidebar, or use Move Up and Move Down in its context menu. The order is kept; new projects go to the bottom.</li>
+<li><strong>Fold sessions by clicking the project.</strong> Clicking a project shows its board; clicking it again while its board is on screen folds or opens its sessions. A double click from a terminal shows the board with the sessions folded.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li><strong>Simpler sidebar.</strong> Each project takes one line with its name and status dots; hover it to see the folder path. Session rows are quieter, and an open project gets a little space below its sessions.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.14">
+  <header class="release-header">
+    <h2><a href="#v0.6.14">v0.6.14</a></h2>
+    <time datetime="2026-11-07">2026-11-07</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h3>New</h3>
+<ul>
+<li><strong>Sessions in the sidebar.</strong> Each project lists its In Progress tasks that have a session, with a status dot and the time since the agent's last activity. Click a row to open its terminal, click the project to go back to its board. Up to 5 rows per project; the arrow folds them away, and clicking a folded project opens them again.</li>
+<li><strong>Session info line.</strong> Below the terminal header: the first line of the agent's last message, plus model, turns, tokens and cost when the provider reports one.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>Choosing a task in the command palette no longer leaves the next sheet, such as Task Details, unable to appear.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.13">
+  <header class="release-header">
+    <h2><a href="#v0.6.13">v0.6.13</a></h2>
+    <time datetime="2026-11-06">2026-11-06</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>Task details now open in a sheet instead of the side inspector: double-click a card without a live session, choose Edit Task... from its context menu, or use the Task Details toolbar button. Edits save as you type; Done or Escape closes it.</p></div>
+</article>
+<article class="release" id="v0.6.12">
+  <header class="release-header">
+    <h2><a href="#v0.6.12">v0.6.12</a></h2>
+    <time datetime="2026-11-03">2026-11-03</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>PiG is now its own agent next to Pi, OpenCode and Claude Code, with a PiG tab in Settings. Cards, the inspector and the terminal header say which one a task runs. Tasks that used the old Engine = PiG setting are moved to the PiG agent on first launch; sessions stay shared under ~/.pi/agent.</p></div>
+</article>
+<article class="release" id="v0.6.11">
+  <header class="release-header">
+    <h2><a href="#v0.6.11">v0.6.11</a></h2>
+    <time datetime="2026-11-01">2026-11-01</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>The terminal right-click menu now reads Copy, Copy Reply Text and Copy Code, each with a short line saying when to use it. Copy Reply Text (formerly Copy Joined) is for prose, lists and agent replies; Copy Code (formerly Copy Trimmed) is for code and command output.</p></div>
+</article>
+<article class="release" id="v0.6.10">
+  <header class="release-header">
+    <h2><a href="#v0.6.10">v0.6.10</a></h2>
+    <time datetime="2026-11-01">2026-11-01</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>Copy Joined drops the indentation every copied line shares. With Select Text Without Shift on, the scroll wheel scrolls the agent again and a plain-drag selection survives new output.</p></div>
+</article>
+<article class="release" id="v0.6.9">
+  <header class="release-header">
+    <h2><a href="#v0.6.9">v0.6.9</a></h2>
+    <time datetime="2026-11-01">2026-11-01</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>Terminal right-click menu has Copy Joined, which rejoins lines the agent wrapped at the screen width. Settings &gt; Terminal adds Select Text Without Shift and Copy on Select.</p></div>
+</article>
+<article class="release" id="v0.6.8">
+  <header class="release-header">
+    <h2><a href="#v0.6.8">v0.6.8</a></h2>
+    <time datetime="2026-11-01">2026-11-01</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><ul>
+<li>Terminal: a new Copy Last Reply button next to Find copies the agent's last reply from its session file, without the line breaks the agent's terminal UI adds when it wraps text. Works for Pi, Claude Code and OpenCode. A shortcut can be recorded in Settings &gt; Shortcuts.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.7">
+  <header class="release-header">
+    <h2><a href="#v0.6.7">v0.6.7</a></h2>
+    <time datetime="2026-11-01">2026-11-01</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><ul>
+<li>Settings &gt; Pi Runtime has a new Engine picker. PiG (Pi in Go, a native port of Pi) can run Pi tasks instead of Pi. It uses your ~/.pi/agent setup, so sessions, extensions and logins carry over. A switch applies to the next session; running sessions keep their engine.</li>
+<li>Subagent extensions such as pi-open-agents work under PiG through a small compatibility file PiBoard adds to the PiG extension cache, until PiG fixes this upstream (<a class="issue-link js-issue-link" data-error-text="Failed to load title" data-id="6145475039" data-permission-text="Title is private" data-url="https://github.com/Pi-in-Go/PiG/issues/395" data-hovercard-type="issue" data-hovercard-url="/Pi-in-Go/PiG/issues/395/hovercard" href="https://github.com/Pi-in-Go/PiG/issues/395">Pi-in-Go/PiG#395</a>).</li>
+<li>Settings: OpenCode, Claude Code and PiG can be set up from Settings when they are missing. After a confirmation, the official setup script runs in a terminal sheet. Update runs opencode upgrade, claude update or pig update the same way.</li>
+<li>Quitting while a setup or update is running now asks first.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.6">
+  <header class="release-header">
+    <h2><a href="#v0.6.6">v0.6.6</a></h2>
+    <time datetime="2026-10-31">2026-10-31</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><ul>
+<li>Settings: OpenCode and Claude Code tabs have an Executable path field. Empty means auto-detect; a set path is used as is, with no fallback.</li>
+<li>Tasks or projects whose agent this version does not know are kept unchanged instead of being turned into Pi tasks. The board shows a notice, and deleting such a project is refused.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.5">
+  <header class="release-header">
+    <h2><a href="#v0.6.5">v0.6.5</a></h2>
+    <time datetime="2026-10-31">2026-10-31</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><ul>
+<li>The agent Enabled toggle moved from Settings &gt; General into each agent tab (Pi Runtime, OpenCode, Claude Code).</li>
+<li>UI tests: make ui-test ONLY= runs a single test; the fake Claude Code takes commands by file so the test passes on non-US keyboard layouts.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.4">
+  <header class="release-header">
+    <h2><a href="#v0.6.4">v0.6.4</a></h2>
+    <time datetime="2026-10-30">2026-10-30</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><ul>
+<li>Agent picker is a menu that lists every agent; agents turned off in Settings are greyed out.</li>
+<li>The commit sheet Generate button names the configured agent and its menu switches between Pi, OpenCode and Claude Code.</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.3">
+  <header class="release-header">
+    <h2><a href="#v0.6.3">v0.6.3</a></h2>
+    <time datetime="2026-10-30">2026-10-30</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>No release notes.</p></div>
+</article>
+<article class="release" id="v0.6.2">
+  <header class="release-header">
+    <h2><a href="#v0.6.2">v0.6.2</a></h2>
+    <time datetime="2026-10-29">2026-10-29</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>No release notes.</p></div>
+</article>
+<article class="release" id="v0.6.1">
+  <header class="release-header">
+    <h2><a href="#v0.6.1">v0.6.1</a></h2>
+    <time datetime="2026-10-29">2026-10-29</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><h2>0.6.1 beta</h2>
+<ul>
+<li>OpenCode as a second agent: detected from your install, sessions through its background service, Working / Idle / Needs input from server events</li>
+<li>Agent picker in task preparation and project sheets; Settings &gt; General &gt; Agents to turn agents on or off</li>
+<li>Agent badge on every card and in the inspector</li>
+<li>Agent abstraction under the hood: Pi and OpenCode share one process manager</li>
+</ul></div>
+</article>
+<article class="release" id="v0.6.0">
+  <header class="release-header">
+    <h2><a href="#v0.6.0">v0.6.0</a></h2>
+    <time datetime="2026-10-28">2026-10-28</time>
+  </header>
+  <div class="release-body"><h2>0.6.0</h2>
+<p>First stable release. Everything from the 0.5.x betas:</p>
+<ul>
+<li>Interrupt button, showTerminalProgress hint, prompt templates, Duplicate Task</li>
+<li>Recordable shortcuts for New Task, Back to Board, Inspector, Changes, Stop Pi, Command Palette</li>
+<li>Changes panel: branch sync, Push without commit, Open Pull Request</li>
+<li>Worktree reminder on Done, session summary on cards and in the inspector</li>
+<li>Command palette (View &gt; Command Palette...)</li>
+</ul></div>
+</article>
+<article class="release" id="v0.5.6">
+  <header class="release-header">
+    <h2><a href="#v0.5.6">v0.5.6</a></h2>
+    <time datetime="2026-10-28">2026-10-28</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>No release notes.</p></div>
+</article>
+<article class="release" id="v0.5.5">
+  <header class="release-header">
+    <h2><a href="#v0.5.5">v0.5.5</a></h2>
+    <time datetime="2026-10-12">2026-10-12</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>No release notes.</p></div>
+</article>
+<article class="release" id="v0.5.4">
+  <header class="release-header">
+    <h2><a href="#v0.5.4">v0.5.4</a></h2>
+    <time datetime="2026-10-09">2026-10-09</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>No release notes.</p></div>
+</article>
+<article class="release" id="v0.5.2">
+  <header class="release-header">
+    <h2><a href="#v0.5.2">v0.5.2</a></h2>
+    <time datetime="2026-10-09">2026-10-09</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>No release notes.</p></div>
+</article>
+<article class="release" id="v0.5.1">
+  <header class="release-header">
+    <h2><a href="#v0.5.1">v0.5.1</a></h2>
+    <time datetime="2026-10-09">2026-10-09</time>
+    <span class="release-tag">beta</span>
+  </header>
+  <div class="release-body"><p>No release notes.</p></div>
+</article>
+      </main>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a href="https://github.com/semiherdogan/piboard">GitHub</a>
+      <a href="./">Changelog</a>
+      <a href="https://github.com/semiherdogan/piboard/blob/main/LICENSE">License (MIT)</a>
+    </div>
+  </footer>
+</body>
+</html>
