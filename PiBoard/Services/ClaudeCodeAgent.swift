@@ -9,6 +9,7 @@ struct ClaudeCodeAgent: AgentAdapter {
     // One `--agent=<name>` element, so a name can never be read as an option.
     static let agentFlagPrefix = "--agent="
     static let endOfOptions = "--"
+    static let activeAgentEnvKey = "AGENT_GUARD_ACTIVE_AGENT"
 
     let kind = AgentKind.claudeCode
     let activitySource = AgentActivitySource.ptyTitleWithHooks
@@ -34,15 +35,18 @@ struct ClaudeCodeAgent: AgentAdapter {
     @MainActor
     func launchCommand(mode: AgentLaunchMode, cwd: URL) throws -> (command: AgentLaunchCommand, runtimeVersion: String) {
         let arguments: [String]
+        let profile: String?
         switch mode {
         case .newSession(let sessionID, let name, let initialPrompt, let agentProfile):
             try validate(sessionID)
+            profile = agentProfile
             // The prompt stays last, after `--`, so a leading `-` is not read as an option.
             arguments = [Self.sessionIDFlag, sessionID] + (name.map { [Self.nameFlag, $0] } ?? [])
                 + (agentProfile.map { [Self.agentFlagPrefix + $0] } ?? [])
                 + settingsArguments(sessionID: sessionID) + (initialPrompt.map { [Self.endOfOptions, $0] } ?? [])
         case .resume(let sessionID, let agentProfile):
             try validate(sessionID)
+            profile = agentProfile
             arguments = [Self.resumeFlag, sessionID] + (agentProfile.map { [Self.agentFlagPrefix + $0] } ?? [])
                 + settingsArguments(sessionID: sessionID)
         }
@@ -52,7 +56,14 @@ struct ClaudeCodeAgent: AgentAdapter {
         } catch PiRuntimeManagerError.noActiveVersion {
             throw AgentAdapterError.runtimeNotReady
         }
-        let command = AgentLaunchCommand(executable: active.entry, arguments: arguments, currentDirectory: cwd, environmentDefaults: AgentTelemetryDefaults.claude)
+        // Set even when empty so a stale inherited value is replaced.
+        let command = AgentLaunchCommand(
+            executable: active.entry,
+            arguments: arguments,
+            currentDirectory: cwd,
+            environment: [Self.activeAgentEnvKey: profile ?? ""],
+            environmentDefaults: AgentTelemetryDefaults.claude
+        )
         return (command, active.version)
     }
 

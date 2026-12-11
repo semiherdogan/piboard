@@ -16,9 +16,42 @@ struct ClaudeCodeAgentTests {
             executable: entry,
             arguments: [ClaudeCodeAgent.sessionIDFlag, sessionID, ClaudeCodeAgent.nameFlag, "Task", ClaudeCodeAgent.endOfOptions, "Fix it"],
             currentDirectory: cwd,
+            environment: [ClaudeCodeAgent.activeAgentEnvKey: ""],
             environmentDefaults: AgentTelemetryDefaults.claude
         ))
         #expect(launch.runtimeVersion == version)
+    }
+
+    @Test func newSessionWithProfileSetsActiveAgentEnv() throws {
+        let command = try makeAgent().launchCommand(
+            mode: .newSession(sessionID: sessionID, name: "Task", initialPrompt: nil, agentProfile: "architect"),
+            cwd: cwd
+        ).command
+
+        #expect(command.environment[ClaudeCodeAgent.activeAgentEnvKey] == "architect")
+    }
+
+    @Test func resumeWithProfileSetsActiveAgentEnv() throws {
+        let command = try makeAgent().launchCommand(mode: .resume(sessionID: sessionID, agentProfile: "architect"), cwd: cwd).command
+
+        #expect(command.environment[ClaudeCodeAgent.activeAgentEnvKey] == "architect")
+    }
+
+    @Test func launchesWithoutProfileSetEmptyActiveAgentEnv() throws {
+        let fresh = try makeAgent().launchCommand(mode: .newSession(sessionID: sessionID, name: nil, initialPrompt: nil), cwd: cwd).command
+        let resumed = try makeAgent().launchCommand(mode: .resume(sessionID: sessionID), cwd: cwd).command
+
+        #expect(fresh.environment == [ClaudeCodeAgent.activeAgentEnvKey: ""])
+        #expect(resumed.environment == [ClaudeCodeAgent.activeAgentEnvKey: ""])
+    }
+
+    @Test func activeAgentEnvReplacesInheritedValue() throws {
+        let stale = [ClaudeCodeAgent.activeAgentEnvKey: "stale"]
+        let named = try makeAgent().launchCommand(mode: .resume(sessionID: sessionID, agentProfile: "architect"), cwd: cwd).command
+        let none = try makeAgent().launchCommand(mode: .resume(sessionID: sessionID), cwd: cwd).command
+
+        #expect(named.resolvedEnvironment(stale)[ClaudeCodeAgent.activeAgentEnvKey] == "architect")
+        #expect(none.resolvedEnvironment(stale)[ClaudeCodeAgent.activeAgentEnvKey] == "")
     }
 
     @Test func telemetryDefaultsPreserveInheritedValues() throws {
