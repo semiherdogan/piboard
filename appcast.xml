@@ -3,6 +3,23 @@
     <channel>
         <title>PiBoard</title>
         <item>
+            <title>0.8.5</title>
+            <pubDate>Mon, 14 Dec 2026 13:40:29 +0000</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>161</sparkle:version>
+            <sparkle:shortVersionString>0.8.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <description sparkle:format="markdown"><![CDATA[### New
+- **Custom CLI agent.** Run any other terminal agent in PiBoard by describing it in `~/Library/Application Support/PiBoard/custom-agent.json`: executable, new session and resume arguments, an optional session file and whether it reports progress through `OSC 9;4`. It shows up in the agent pickers only while that file is valid. See the README for the format.
+]]></description>
+            <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.5/PiBoard-0.8.5.zip" length="48700926" type="application/octet-stream" sparkle:edSignature="z0PodVdmIZlGlB5kQ/mwP3gQG/d/ZyOUcIO6Iv55LRgLOuvBDvAzb2O4NnczpftTWEQXRJlHn6LCocdXAuAZBQ=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.5/PiBoard161-160.delta" sparkle:deltaFrom="160" length="370150" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="CLZrIqgGDw0o9uQhb54v9NK63Zwwvubx9CSYijRnxnwgMzRyo1kSdPjr+/tf0AOKtzRawsuiEuDHOSPxCcCBAg=="/>
+                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.5/PiBoard161-159.delta" sparkle:deltaFrom="159" length="369986" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="x4pjxMUYEKLk+gVFfaxNnkXoVqenBFGd4NokozQqBuSPL5b6UzhS7+uDfJOVsHBwHx0rWRdvolSunRWRBfDlBQ=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>0.8.4</title>
             <pubDate>Fri, 11 Dec 2026 13:22:16 +0000</pubDate>
             <sparkle:channel>beta</sparkle:channel>
@@ -10,9 +27,6 @@
             <sparkle:shortVersionString>0.8.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <description sparkle:format="markdown"><![CDATA[### New
-- **Active agent in the Claude Code environment.** Claude Code sessions, new and resumed, now start with `AGENT_GUARD_ACTIVE_AGENT` set to the session's agent name, or to an empty value when the session runs without an agent, so hooks such as agent-guard can tell which agent is active.
-]]></description>
             <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.4/PiBoard-0.8.4.zip" length="48686082" type="application/octet-stream" sparkle:edSignature="01vl1ObQjj9+hAIHEvIL4OzB/tCo/CwFJzK1SzKPcQolhd2smQrDOWbc7HotrXWQsQ1YkRjrOoJawIKjZwzlDg=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.4/PiBoard160-159.delta" sparkle:deltaFrom="159" length="121078" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="LDbnJUx8OGipVaMlJGkuqaC0Ruw8lXbHZljTW3Sr1tD0Re0eFMixgyXOJ9GE1NdmP5jW4wRXxdwph1uU8tOaAA=="/>
@@ -31,20 +45,6 @@
             <sparkle:deltas>
                 <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.3/PiBoard159-158.delta" sparkle:deltaFrom="158" length="190350" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="xnAsoE6KRJluUrRyyI7Af3mNXPob/kbx9HteMkMkDc5+iJVGfeGr6SFKUQCsYTyzod0++HHP7JRXUpt8EIviBQ=="/>
                 <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.3/PiBoard159-157.delta" sparkle:deltaFrom="157" length="291430" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="P0DdfnERQKQVhgjcNf62lMQp+zIfBPbsUIvImCjzZkTUd2wgMApILHAi5hRw1v0KvvBhwo8g5tVeeBao5sNbCQ=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>0.8.2</title>
-            <pubDate>Wed, 02 Dec 2026 06:41:38 +0000</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>158</sparkle:version>
-            <sparkle:shortVersionString>0.8.2</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.2/PiBoard-0.8.2.zip" length="48686320" type="application/octet-stream" sparkle:edSignature="pz0ih0HLRuWXw6/Om0HX/0OKSqowNOyc470DgnKdYCb8f5X+gWd2dBG4EbVYMrkMYbN8VWnANti8r5pDupR4Bg=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.2/PiBoard158-157.delta" sparkle:deltaFrom="157" length="275230" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="WK7WpKvK9OZi1dV9bRz+RAOSpCPFoFxJ02abcOEB3vunoppk7oynAcsgq6ndpEP73IPR8jb7MVUdagpGPO70Bg=="/>
-                <enclosure url="https://github.com/semiherdogan/piboard/releases/download/v0.8.2/PiBoard158-156.delta" sparkle:deltaFrom="156" length="282958" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="941872" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="1tFx9c5TiROG/uIc3aax7wQC9wmXXYQhYOnCHkC13yGl8E589G5+jrDpnA21rs2eOMiwwFobtG8Ydz7afeWYAw=="/>
             </sparkle:deltas>
         </item>
         <item>
